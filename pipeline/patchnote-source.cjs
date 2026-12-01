@@ -1,5 +1,7 @@
 'use strict';
 
+const { supportingQuotes } = require('./patchnote-corrections.cjs');
+
 // Evidence for the site's rendered strings, not an implementation-status oracle.
 // This reader covers the public changelog's ATX headings, paragraphs and lists;
 // fenced examples are deliberately excluded. Excerpts and result counts are bounded.
@@ -163,13 +165,21 @@ function sourceEvidence(markdown, version, fields) {
     const needle = plain(field.text);
     if (field.id === 'section' || !needle) return;
     const candidates = field.id === 'title' ? [release] : release.records;
-    const sources = candidates.filter(record => contains(record.text, needle));
+    const direct = candidates.filter(record => contains(record.text, needle));
+    const quotes = direct.length ? [] : supportingQuotes(release.version, field.id, field.text);
+    const byQuote = quotes.length
+      ? quotes.map(quote => candidates.filter(record => contains(record.text, plain(quote))))
+      : [direct];
+    const sources = [...new Set(byQuote.flat())];
     const output = result.fields[index];
-    output.sources = sources.slice(0, MAX_MATCHES).map(record => evidence(record, needle));
-    if (!sources.length) result.findings.push({ id: field.id, reason: 'source_missing' });
-    if (sources.length > 1) result.findings.push({ id: field.id, reason: 'source_ambiguous' });
-    // Conflicting shipped/planned origins are ambiguous evidence, not a deferred verdict.
-    if (!sources.length || !sources.every(record => record.planned)) return;
+    output.sources = sources.slice(0, MAX_MATCHES).map(record => {
+      const matched = quotes.length ? quotes[byQuote.findIndex(matches => matches.includes(record))] : needle;
+      return evidence(record, matched);
+    });
+    if (byQuote.some(matches => !matches.length)) result.findings.push({ id: field.id, reason: 'source_missing' });
+    if (byQuote.some(matches => matches.length > 1)) result.findings.push({ id: field.id, reason: 'source_ambiguous' });
+    // A multi-part edit can cite distinct facts. Check each quote's own matches.
+    if (!byQuote.some(matches => matches.length && matches.every(record => record.planned))) return;
     result.findings.push({ id: field.id, reason: 'deferred_source' });
     const terms = anchors(field.text);
     let duplicateLater = false;

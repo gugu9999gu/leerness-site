@@ -12,6 +12,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { correctedText } = require('./patchnote-corrections.cjs');
 
 function arg(name, def) {
   const i = process.argv.indexOf(name);
@@ -101,8 +102,8 @@ function parseChangelog(text) {
       date,
       title: title.replace(/`/g, ''),
       titlePlain: cleanVideoHighlight(title, 60),
-      summary,
-      highlights,
+      summary: correctedText(ver, 'summary', summary),
+      highlights: highlights.map((text, i) => correctedText(ver, 'highlight-' + (i + 1), text)),
       videoHighlights,
       category: cat.key,
       categoryKo: cat.ko,

@@ -7,6 +7,7 @@ on:
       - '.github/workflows/release-pipeline.yml'
       - 'pipeline/*patchnote*'
       - 'pipeline/parse-changelog.cjs'
+      - 'data/releases.json'
       - 'src/pages/changelog/**'
       - 'package*.json'
 

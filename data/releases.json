@@ -2778,7 +2778,7 @@
       "date": "2026-07-06",
       "title": "테스트 3-tier: test:core 중간 티어(플래그십 행위 스위트) 신설 (UR-0014)",
       "titlePlain": "테스트 3-tier",
-      "summary": "사용자 지시 \"codex와 협업\" 라운드 ③ — e2e 3-tier 분리.",
+      "summary": "npm run test:core로 자체 검사와 핵심 동작 10개를 함께 실행할 수 있습니다.",
       "highlights": [
         "**test:fast** = selftest + smoke.js — 명령이 크래시 없이 도는가(clean 프로젝트), <1분. 개발 루프. (기존)",
         "**test:core** (신규) = selftest + scripts/e2e-core.js — 플래그십(verify-claim/gate/contract/scan)이 *적대적* 입력을 실제로 거부하고 정직 입력을 통과시키는가, **10 케이스 ~16초**. pre-commit / 빠른 CI. smoke(\"명령이 도는가\")보다 깊고 full(\"전부\")보다 20배 빠른 \"가치제안 작동 확인\" 티어.",
@@ -8404,7 +8404,7 @@
       "titlePlain": "UR-0020 shell-guard 터미널 셸 호환성 린터 + 실패 메모리",
       "summary": "사용자 명시 (UR-0020): 터미널 명령 실패를 파악·기록하고 다음 실행 시 셸 호환성(PowerShell 5.1 && 미지원 등)을 참조.",
       "highlights": [
-        "handoff/agent-mode 에 shell-failures 요약 자동 노출 · MCP leerness_shell_guard 도구 · selftest 케이스 추가",
+        "leerness shell-guard로 명령을 실행하기 전에 현재 셸과의 호환성을 6개 규칙으로 점검할 수 있습니다.",
         "1.9.260 (16): 6 규칙 분석 + record/advise 회수 + 200 cap + CLI/json/help",
         "성능 (1): cold start avg 441ms"
       ],
@@ -8510,10 +8510,10 @@
       "date": "2026-05-29",
       "title": "UR-0019 leerness CLI PATH 자동 등록",
       "titlePlain": "UR-0019 leerness CLI PATH 자동 등록",
-      "summary": "🔗 사용자 명시 (UR-0019): \"leerness 설치 시 leerness CLI가 PATH를 자동으로 등록될 수 있게 구현\". (테스트/디버그는 다음 라운드 참고)",
+      "summary": "npm 전역 실행 경로가 PATH에 빠져 leerness 명령을 찾을 수 없을 때 등록 방법을 안내합니다.",
       "highlights": [
-        "실제 --apply 등록 동작 깊은 테스트/디버그 (Windows User PATH 반영 확인, Unix rc source 후 동작)",
-        "신규 셸 세션에서 PATH 반영 검증",
+        "leerness path-setup은 기본적으로 PATH 상태를 진단합니다. 경로를 등록하려면 --apply를 지정하세요.",
+        "등록을 적용하면 Windows에서는 사용자 PATH에 npm 전역 실행 경로를 추가하고, Unix에서는 셸 설정 파일에 PATH 설정을 덧붙입니다.",
         "1.9.254 (12): VERSION + 헬퍼 5종 + dispatch + Windows PS/Unix rc 등록 + dry-run + install 안내 + 실제 실행(진단/json/별칭/정규화) + env 힌트"
       ],
       "videoHighlights": [],
