@@ -1,6 +1,6 @@
 {
   "name": "leerness-site",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "leerness.com — 소개/패치노트/안정화버전 사이트(Astro→Cloudflare Pages) + HyperFrames 숏츠 자동생성·YouTube 배포 파이프라인",
   "type": "module",
@@ -11,8 +11,11 @@
     "site:dev": "astro dev",
     "facts": "node pipeline/derive-facts.cjs",
     "test:facts": "node pipeline/derive-facts.test.cjs",
+    "test:patchnote": "node --test pipeline/patchnote-fields.test.cjs pipeline/patchnote-source.test.cjs pipeline/patchnote-preflight.test.cjs pipeline/patchnote-reviewer.test.cjs",
+    "patchnote:review": "node pipeline/review-patchnote.cjs review",
     "check:claims": "node pipeline/check-claims.cjs",
     "site:build": "node pipeline/parse-changelog.cjs && node pipeline/derive-facts.cjs && node pipeline/check-claims.cjs && astro build",
+    "presite:deploy": "node pipeline/review-patchnote.cjs verify",
     "site:deploy": "wrangler pages deploy dist --project-name leerness-site --branch=main --commit-dirty=true",
     "video:render": "node pipeline/render-shorts-hf.cjs",
     "video:verify": "node pipeline/verify-video.cjs",
@@ -23,6 +26,7 @@
     "astro": "^4.16.0"
   },
   "devDependencies": {
+    "parse5": "7.3.0",
     "wrangler": "^4.125.0"
   },
   "engines": {
