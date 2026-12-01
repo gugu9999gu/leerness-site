@@ -1,0 +1,37 @@
+name: Patchnote review tests
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/patchnote-review-tests.yml'
+      - '.github/workflows/release-pipeline.yml'
+      - 'pipeline/*patchnote*'
+      - 'pipeline/parse-changelog.cjs'
+      - 'src/pages/changelog/**'
+      - 'package*.json'
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run test:patchnote
+      - uses: actions/checkout@v7
+        with:
+          repository: gugu9999gu/leerness
+          ref: b5a3c4631353ba0ab7171cfce5b0c60353223ea3
+          path: .release-source
+          sparse-checkout: CHANGELOG.md
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - run: node pipeline/parse-changelog.cjs --changelog .release-source/CHANGELOG.md
+      - run: npm exec -- astro build
+      - run: node pipeline/check-patchnote-history.cjs .release-source/CHANGELOG.md

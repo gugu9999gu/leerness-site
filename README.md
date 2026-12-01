@@ -63,6 +63,22 @@ npm run upload -- --limit 4
 2. `npm run site:build && npm run site:deploy`.
 3. leerness.com 커스텀 도메인: Cloudflare 네임서버 연결 후 Pages 프로젝트에 도메인 추가.
 
+### 공개 패치노트 배포 전 선택 검수 (사이트 0.1.1)
+
+내부 작업 기록에서 공개 패치노트를 만들었다면 배포할 버전 하나를 선택해 검수할 수 있습니다. 담당자 PC에 `ui scan`을 지원하는 Leerness CLI와 로그인된 Codex CLI가 필요합니다. 아래 예의 `CHANGELOG.source.md`는 배포 워크플로가 가져오는 공개 `gugu9999gu/leerness` 저장소의 CHANGELOG입니다. 원문과 빌드 입력에 같은 사본을 사용하세요.
+
+```sh
+npm run parse -- --changelog ./CHANGELOG.source.md
+npm exec -- astro build
+npm run --silent patchnote:review -- --version 1.9.260 --changelog ./CHANGELOG.source.md
+```
+
+기존 `leerness ui scan`이 빌드된 버전 상세 페이지의 문구를 검사합니다. 이어 새 읽기 전용 Codex 6 Astra xhigh 세션이 같은 문구, 원문 소제목 및 관련 후속 릴리스 발췌를 읽습니다. 출력 JSON의 `source`, `scanner`, `independent.findings`에서 지적과 근거를 확인하세요. 예를 들어 v1.9.260의 MCP 도구는 ‘후속 후보’ 아래에 있고 v1.9.261의 ‘구현’에서 확인됩니다. 같은 문장에 언급된 다른 작업은 각각 근거가 필요합니다.
+
+문구를 수정했다면 다시 빌드하고 검수하세요. 담당자가 결과를 확인하고 게시하기로 했을 때 출력의 `receipt`를 **leerness.com pipeline → Run workflow → patchnote_review**에 붙여 넣습니다. 로컬 배포는 같은 값을 환경변수 `PATCHNOTE_REVIEW`로 전달하면 `npm run site:deploy` 직전에 대조합니다. 로컬에서 입력 일치만 확인하는 명령은 `node pipeline/review-patchnote.cjs verify --changelog ./CHANGELOG.source.md`입니다. 로컬 배포 원문의 경로는 `PATCHNOTE_CHANGELOG`로 지정할 수 있습니다.
+
+확인 값은 담당자가 선택한 버전, 빌드된 문구, 공개 CHANGELOG 스냅샷과 검수 근거를 묶습니다. 이 중 하나가 바뀌면 선택한 배포는 중단됩니다. Actions가 확인하는 것은 담당자가 제출한 값과 현재 입력의 일치이며, 실제 독립 세션의 ID와 판단 근거는 로컬 검수 결과에서 확인할 수 있습니다. 입력을 비워 두면 기존 배포가 진행됩니다. 정기 배포와 릴리스 이벤트는 기존 절차를 따릅니다.
+
 ## CI 자동화 (GitHub Actions)
 `.github/workflows/release-pipeline.yml` — `workflow_dispatch` 또는 leerness 릴리스 `repository_dispatch`.
 GitHub Secrets 등록 필요: `CLOUDFLARE_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `YOUTUBE_CLIENT_ID/SECRET/REFRESH_TOKEN`.

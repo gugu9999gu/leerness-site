@@ -14,6 +14,10 @@ on:
       skip_upload:
         description: 'YouTube 업로드 건너뛰기(true/false)'
         default: 'false'
+      patchnote_review:
+        description: '선택 사항. 로컬 독립 검수 결과를 확인한 버전의 receipt'
+        type: string
+        required: false
   repository_dispatch:
     types: [leerness-release]
 
@@ -53,6 +57,12 @@ jobs:
       - name: Astro 빌드
         # 파싱+큐레이션 단계에서 이미 releases.json 생성됨 — site:build 는 parse 를 기본경로(CI 엔 없는 leerness-pkg)로 재실행하므로 astro build 만 수행.
         run: npx astro build
+
+      - name: 선택한 패치노트 검수와 배포 입력 대조
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.patchnote_review != '' }}
+        env:
+          PATCHNOTE_REVIEW: ${{ inputs.patchnote_review }}
+        run: node pipeline/review-patchnote.cjs verify --changelog CHANGELOG.source.md
 
       - name: Cloudflare Pages 배포 (production = --branch main)
         # 근본원인 수정(2026-06-16): --branch 누락 시 wrangler 가 CI(detached HEAD)에서 production 브랜치
