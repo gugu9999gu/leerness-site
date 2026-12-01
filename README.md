@@ -79,6 +79,8 @@ npm run --silent patchnote:review -- --version 1.9.260 --changelog ./CHANGELOG.s
 
 확인 값은 담당자가 선택한 버전, 빌드된 문구, 공개 CHANGELOG 스냅샷과 검수 근거를 묶습니다. 이 중 하나가 바뀌면 선택한 배포는 중단됩니다. Actions가 확인하는 것은 담당자가 제출한 값과 현재 입력의 일치이며, 실제 독립 세션의 ID와 판단 근거는 로컬 검수 결과에서 확인할 수 있습니다. 입력을 비워 두면 기존 배포가 진행됩니다. 정기 배포와 릴리스 이벤트는 기존 절차를 따릅니다.
 
+사이트 0.1.2에서 v1.9.260의 셸 점검 CLI, v1.9.254의 PATH 등록, v1.35.13의 핵심 테스트에 관한 공개 문구 5건을 정정했습니다. 재빌드 시 해당 버전·필드에 같은 옛 문구가 있을 때 정정문이 적용됩니다. 정정문에 연결한 인용구는 검수 시 공개 CHANGELOG에서 다시 찾아 소제목과 행 번호를 표시합니다.
+
 ## CI 자동화 (GitHub Actions)
 `.github/workflows/release-pipeline.yml` — `workflow_dispatch` 또는 leerness 릴리스 `repository_dispatch`.
 GitHub Secrets 등록 필요: `CLOUDFLARE_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `YOUTUBE_CLIENT_ID/SECRET/REFRESH_TOKEN`.
