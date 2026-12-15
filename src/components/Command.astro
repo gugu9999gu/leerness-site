@@ -1,0 +1,45 @@
+---
+import Icon from './Icon.astro';
+interface Props { value: string; }
+const { value } = Astro.props;
+---
+<div class="command">
+  <code>{value}</code>
+  <button hidden type="button" aria-label={value + ' 복사'} title="명령어 복사"><Icon name="copy" size={18}/><Icon name="check" size={18}/></button>
+  <span role="status" class="copy-feedback"></span>
+</div>
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('.command')) {
+    const button = box.querySelector('button')!;
+    const code = box.querySelector('code')!;
+    const feedback = box.querySelector<HTMLElement>('[role="status"]')!;
+    let timer: number;
+    let pending = false;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      if (pending) return;
+      window.clearTimeout(timer);
+      box.classList.remove('copied');
+      feedback.textContent = '';
+      pending = true;
+      try {
+        await navigator.clipboard.writeText(code.textContent || '');
+        box.classList.add('copied');
+        feedback.textContent = '복사했어요';
+      } catch {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+        feedback.textContent = '선택한 명령어를 직접 복사해 주세요';
+      } finally {
+        pending = false;
+        timer = window.setTimeout(() => {
+          box.classList.remove('copied');
+          feedback.textContent = '';
+        }, 2700);
+      }
+    });
+  }
+</script>

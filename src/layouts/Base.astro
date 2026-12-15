@@ -1,49 +1,38 @@
 ---
 import '../styles/global.css';
+import Brand from '../components/Brand.astro';
+import Icon from '../components/Icon.astro';
 import facts from '../../data/facts.json';
-// 수치는 측정값에서만 — pipeline/derive-facts.cjs 참고. 못 재면 그 조각을 빼고 쓴다(낡은 숫자 금지).
-const F = facts.measured || {};
-const _mcpKo = F.mcpTools ? ` · MCP ${F.mcpTools} 도구` : '';
-const _mcpEn = F.mcpTools ? `, ${F.mcpTools} MCP tools` : '';
-const _depsKo = F.runtimeDeps === 0 ? '0 의존성 · ' : '';
-const _depsEn = F.runtimeDeps === 0 ? 'Zero runtime dependencies, ' : '';
-const {
-  title = 'leerness',
-  desc = `AI 코딩 에이전트를 위한 운영 레이어(operating layer) — 기억 · 인수인계 · 검증 · 감사 · 보안 가드를 .leerness/ 에 영속화. ${_depsKo}offline-first${_mcpKo} · 온톨로지 그래프.`,
-  jsonld = null,           // 페이지별 추가 JSON-LD (객체 또는 배열)
-  ogType = 'website',
-} = Astro.props;
-const year = 2026;
-// SEO: canonical — trailingSlash ignore 환경에서 항상 site 기준 절대 URL
-// (검수) 비루트는 슬래시 제거로 정규화 — 내부 링크·sitemap 과 단일 형식(중복 신호 제거)
-const _cpath = Astro.url.pathname === '/' ? '/' : Astro.url.pathname.replace(/\/+$/, '');
-const canonical = new URL(_cpath, Astro.site || 'https://leerness.com').href;
-// 구조화 데이터 (GEO/AEO): 소프트웨어 정체성 — AI 답변엔진이 "leerness가 무엇인가"를 1개 블록으로 회수
-const baseJsonld = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
-    name: 'leerness',
-    applicationCategory: 'DeveloperApplication',
-    operatingSystem: 'Windows, macOS, Linux',
-    description: `An operating layer for AI coding agents — persists memory, handoff, verification, audit, and security guards into plain .leerness/ files. ${_depsEn}offline-first${_mcpEn}. leerness does not author application code itself; opt-in orchestration can invoke configured agents and verification can run your project tests.`,
-    url: 'https://leerness.com',
-    downloadUrl: 'https://www.npmjs.com/package/leerness',
-    installUrl: 'https://www.npmjs.com/package/leerness',
-    softwareRequirements: 'Node.js >= 18',
-    license: 'https://opensource.org/licenses/MIT',
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-    sameAs: ['https://www.npmjs.com/package/leerness', 'https://github.com/gugu9999gu/leerness'],
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: 'leerness',
-    url: 'https://leerness.com',
-    inLanguage: 'ko',
-  },
+
+interface Props {
+  title: string;
+  desc: string;
+  jsonld?: Record<string, unknown>;
+  ogType?: string;
+}
+const { title, desc, jsonld, ogType = 'website' } = Astro.props;
+const here = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const canonical = new URL(here, Astro.site).href;
+const home = here === '/';
+const github = 'https://github.com/gugu9999gu/leerness';
+const npm = 'https://www.npmjs.com/package/leerness';
+const nav = [
+  ['/how-it-works', '기능 소개'], ['/how-it-works#start', '시작 가이드'],
+  ['/changelog', '패치노트'], ['/#faq', 'FAQ'],
 ];
-const allJsonld = jsonld ? baseJsonld.concat(Array.isArray(jsonld) ? jsonld : [jsonld]) : baseJsonld;
+const structured = [
+  {
+    '@context': 'https://schema.org', '@type': 'SoftwareApplication',
+    name: 'Leerness', applicationCategory: 'DeveloperApplication', operatingSystem: 'Windows, macOS, Linux',
+    description: 'AI 코딩 에이전트와 프로젝트의 작업 기록, 결정, 규칙을 공유하고 완료 근거를 확인하는 도구입니다.',
+    url: Astro.site?.href, downloadUrl: npm, installUrl: npm, softwareVersion: facts.measured.version,
+    softwareRequirements: 'Node.js >= 18', license: 'https://opensource.org/licenses/MIT',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, sameAs: [npm, github],
+  },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Leerness', url: Astro.site?.href, inLanguage: 'ko' },
+  ...(jsonld ? [jsonld] : []),
+];
+const image = new URL('/media/valley.webp', Astro.site).href;
 ---
 <!doctype html>
 <html lang="ko">
@@ -59,37 +48,81 @@ const allJsonld = jsonld ? baseJsonld.concat(Array.isArray(jsonld) ? jsonld : [j
     <meta property="og:description" content={desc} />
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:site_name" content="leerness" />
+    <meta property="og:site_name" content="Leerness" />
+    <meta property="og:image" content={image} />
     <meta property="og:locale" content="ko_KR" />
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={desc} />
-    <meta name="theme-color" content="#0a0b0f" />
+    <meta name="twitter:image" content={image} />
+    <meta name="theme-color" content={home ? '#aaDfff' : '#ffffff'} />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235eead4'/%3E%3Ctext x='16' y='23' font-size='20' font-family='monospace' font-weight='bold' text-anchor='middle' fill='%2304201b'%3El%3C/text%3E%3C/svg%3E" />
-    {allJsonld.map(obj => <script type="application/ld+json" set:html={JSON.stringify(obj).replace(/</g, '\\u003c')} />)}
+    <link rel="icon" type="image/svg+xml" href="/media/mark.svg" />
+    <link rel="preload" href="/fonts/trail-kr.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="application/ld+json" set:html={JSON.stringify(structured).replace(/</g, '\\u003c')}></script>
   </head>
-  <body>
-    <header class="nav">
-      <div class="wrap">
-        <a href="/" class="brand">leerness<span class="dot">.</span></a>
-        <nav class="links">
-          <a href="/how-it-works">기능 안내</a>
-          <a href="/changelog">패치노트</a>
-          <a href="/#faq">FAQ</a>
-          <a href="https://www.npmjs.com/package/leerness" target="_blank" rel="noopener">npm</a>
-          <a href="https://github.com/gugu9999gu/leerness" target="_blank" rel="noopener">GitHub</a>
+  <body id="top" class:list={{home}}>
+    <a class="skip" href="#content">본문으로 바로가기</a>
+    <header class="mast">
+      <div class="wrap mast-inner">
+        <Brand/>
+        <nav aria-label="주요 메뉴" class="primary" id="primary">
+          {nav.map(([href, label]) =>
+            <a href={href} aria-current={href === here ? 'page' : undefined}>{label}</a>)}
         </nav>
+        <div class="actions">
+          <a href={github} class="github" target="_blank" rel="noopener noreferrer" aria-label="GitHub 저장소 새 탭으로 열기">
+            <img src="/media/github.svg" alt="" width="20" height="20" /><span>GitHub</span><Icon name="external" size={16} />
+          </a>
+          <button hidden type="button" aria-controls="primary" aria-expanded="false" aria-label="메뉴 열기" class="toggle">
+            <Icon name="menu" size={24}/><Icon name="close" size={24}/>
+          </button>
+        </div>
       </div>
     </header>
-    <main class="wrap">
-      <slot />
-    </main>
+    <main id="content"><slot /></main>
     <footer>
-      <div class="wrap">
-        <div>© {year} leerness · MIT · 0 dependencies · offline-first · <a href="/llms.txt">llms.txt</a></div>
-        <div><a href="https://www.npmjs.com/package/leerness">npm i -g leerness</a></div>
+      <div class="wrap foot">
+        <div><Brand/><p>© {new Date().getFullYear()} Leerness · MIT License</p></div>
+        <nav aria-label="관련 링크">
+          <a href={github}>GitHub <Icon name="external" size={14}/></a>
+          <a href={npm}>npm <Icon name="external" size={14}/></a>
+          <a href="/llms.txt">llms.txt</a>
+        </nav>
+        <a href="#top" class="to-top" aria-label="맨 위로"><Icon name="up" /></a>
       </div>
     </footer>
+    <script>
+      const mast = document.querySelector<HTMLElement>('.mast')!;
+      const toggle = mast.querySelector<HTMLButtonElement>('.toggle')!;
+      function menu(open: boolean) {
+        mast.classList.toggle('open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+      }
+      toggle.hidden = false;
+      mast.classList.add('ready');
+      toggle.addEventListener('click', e => {
+        const open = !mast.classList.contains('open');
+        menu(open);
+        if (open && e.detail === 0) mast.querySelector<HTMLAnchorElement>('nav a')?.focus();
+      });
+      document.addEventListener('click', e => {
+        const target = e.target as Element;
+        if (!mast.contains(target) || target.closest('a')) menu(false);
+      });
+      mast.addEventListener('focusout', e => {
+        if (e.relatedTarget && !(e.relatedTarget as Element).closest?.('#primary, .toggle')) menu(false);
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && mast.classList.contains('open')) {
+          menu(false);
+          toggle.focus();
+        }
+      });
+      window.matchMedia('(min-width: 761px)').addEventListener('change', () => menu(false));
+      window.addEventListener('pageshow', () => menu(false));
+    </script>
   </body>
 </html>

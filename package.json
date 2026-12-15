@@ -1,6 +1,6 @@
 {
   "name": "leerness-site",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
   "description": "leerness.com — 소개/패치노트/안정화버전 사이트(Astro→Cloudflare Pages) + HyperFrames 숏츠 자동생성·YouTube 배포 파이프라인",
   "type": "module",
@@ -10,6 +10,8 @@
     "auth:youtube": "node pipeline/auth-youtube.cjs",
     "site:dev": "astro dev",
     "facts": "node pipeline/derive-facts.cjs",
+    "test:browser": "node --test pipeline/site-browser.test.cjs",
+    "test:pages": "node --test pipeline/site-pages.test.cjs",
     "test:facts": "node pipeline/derive-facts.test.cjs && node --test pipeline/release-facts.test.cjs",
     "test:patchnote": "node --test pipeline/patchnote-fields.test.cjs pipeline/patchnote-source.test.cjs pipeline/patchnote-preflight.test.cjs pipeline/patchnote-reviewer.test.cjs pipeline/patchnote-corrections.test.cjs",
     "patchnote:review": "node pipeline/review-patchnote.cjs review",
