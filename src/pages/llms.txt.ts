@@ -12,16 +12,16 @@ const mcpLine = F.mcpTools
 
 const body = `# leerness
 
-> leerness is an operating layer for AI coding agents (Claude Code, Cursor, Codex, Copilot, Goose, and others). It persists project memory, handoff, verification, audit, and security guards into plain files under \`.leerness/\`, and exposes them via a CLI${mcpPhrase}. leerness itself never authors application code — by default it calls no LLMs and executes nothing; opt-in orchestration can invoke configured agents, and verification can run your project tests. It makes the work of any coding agent trustworthy: remembered, verified, and handed over cleanly.
+> leerness is an operating layer for AI coding agents (Claude Code, Cursor, Codex, Copilot, Goose, and others). It persists project memory, handoff, verification, audit, and security guards into plain files under \`.leerness/\`, and exposes them via a CLI${mcpPhrase}. leerness itself never authors application code — by default it calls no LLMs and executes nothing; opt-in orchestration can invoke configured agents, and verification can run your project tests.
 
 Key facts:
 - Install: \`npm i -g leerness\` (Node.js >= 18, ${depsPhrase}no install scripts, offline-first)${F.version ? `\n- Current version: ${F.version}` : ''}
 - License: MIT · Package: https://www.npmjs.com/package/leerness · Source: https://github.com/gugu9999gu/leerness
 - What it is NOT: not a coding agent and not an LLM wrapper. It is the reliability/operations layer that sits on top of coding agents.
 - Core loop: \`leerness handoff .\` (load context at session start) → work with your agent → \`leerness session close .\` (9-category close report + handoff for the next agent).
-- False-completion defense: \`leerness verify-claim <T-ID>\` cross-checks "done" claims against real files, test runs, and git; \`leerness lazy detect\` flags evidence-less completions. \`leerness referee\` proves a verifier actually detects failures before its green is trusted.
+- Completion checks: \`leerness verify-claim <T-ID>\` checks recorded evidence and files. Running tests is opt-in. A pass cannot establish semantic correctness. To block merges, configure a required CI check.
 - Safety guards: \`leerness scan secrets\`, \`leerness encoding check\`, \`leerness gate\` (CI-friendly combined gate), git pre-commit enforcement (\`leerness enforce install\`).
-- Memory surfaces (plain markdown/JSON in \`.leerness/\`): tasks, decisions, lessons, plan, rules — all with CRUD CLI + MCP tools and archive/restore.
+- Memory: tasks, decisions, lessons, plans and rules are stored in project files. Use the CLI or available MCP tools to read and maintain them.
 - Existing \`.harness/\` projects migrate transactionally to \`.leerness/\`, with backups and conflict/link fail-closed guards.
 ${mcpLine}
 - Ontology graph: \`leerness graph --html\` renders tasks/decisions/lessons/features plus a tech profile (detected languages & connected services) as a local HTML graph.
@@ -29,17 +29,17 @@ ${mcpLine}
 ## Docs
 
 - [How it works](https://leerness.com/how-it-works): what leerness does for you, feature by feature
-- [Changelog](https://leerness.com/changelog): every release, grouped by date, auto-synced from CHANGELOG
+- [Changelog](https://leerness.com/changelog): dated CHANGELOG entries, including historical development notes
 - [README (English)](https://github.com/gugu9999gu/leerness#readme): full command reference and positioning
 - [Interoperability](https://github.com/gugu9999gu/leerness/blob/main/docs/interoperability.md): MCP/ACP protocol stance
 
 ## FAQ (short answers)
 
-- What is leerness? — An operating layer that makes AI coding agents reliable: it remembers work across sessions, verifies completion claims with evidence, and hands work over between agents.
+- What is leerness? — A project memory and handoff tool with optional checks for evidence behind completion reports.
 - Does it write code? — No. It never authors application code; by default it calls no LLMs and runs nothing (opt-in features can invoke configured agents or run your tests). Your agent codes; leerness keeps the agent honest and the state persistent.
 - How do I start? — \`npm i -g leerness\`, then \`leerness init .\` in your project, then \`leerness handoff .\` at every session start.
 - Which agents does it work with? — Any agent that can run a CLI or speak MCP: Claude Code, Cursor, Codex CLI, GitHub Copilot, Goose, and others.
-- Is my data sent anywhere? — No. Everything is local plain files; the tool is offline-first${F.runtimeDeps === 0 ? ' with zero runtime dependencies' : ''}.
+- Is my data sent anywhere? — Project memory is local by default. External agents and network integrations can transmit data when you use them.
 `;
 
 export const GET = () => new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

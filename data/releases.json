@@ -1,7 +1,1888 @@
 {
-  "generated": "2026-09-08",
-  "count": 709,
+  "generated": "2026-12-12",
+  "count": 829,
   "releases": [
+    {
+      "version": "2.1.1",
+      "date": "2026-12-08",
+      "title": "2026-12-08",
+      "titlePlain": "2026-12-08",
+      "summary": "",
+      "highlights": [
+        "Handoff reads stored document excerpts on demand. The default summary points to the original material, and the existing JSON output remains available.",
+        "Writable agent sessions receive guidance to save decisions, lessons and task updates in project memory as work proceeds. Another agent can read a saved entry before the session closes.",
+        "Updates and migrations back up installation files by default. Request a full workspace backup for that run with --full-backup. Legacy workspace conversion requires explicit consent to retain the original tree."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "2.1.0",
+      "date": "2026-12-01",
+      "title": "2026-12-01",
+      "titlePlain": "2026-12-01",
+      "summary": "",
+      "highlights": [
+        "Keep the text after a task table byte for byte on its first addition or next update, including Markdown spaces and line endings.",
+        "Recognize prerelease versions when reading installed project metadata and checking for updates.",
+        "Give the Windows language-switch selftest two minutes to replace localized files and check that user text survives the update."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "2.0.0",
+      "date": "2026-11-09",
+      "title": "2026-11-09",
+      "titlePlain": "2026-11-09",
+      "summary": "",
+      "highlights": [
+        "Breaking: ordinary handoff, handoff --compact and handoff --json no longer write session/freshness receipts, run environment/provider diagnostics, or automatically migrate a legacy workspace. In 1.36.305, normal handoff recorded receipts unless suppressed; tracked projection updates already required --writeback. Choose --record, --inspect or --writeback for their distinct effects; --no-record suppresses recording. Hooks requiring freshness must request a receipt explicitly.",
+        "Breaking: default handoff JSON can omit diagnostic fields and reports inspection.status: \"not_inspected\". Missing information is not a passing check. --inspect requests diagnostics and cannot be combined with --compact; preserve handling for partial or unknown results.",
+        "Breaking: doctor collects environment information without running selftest by default. JSON reports selftest.status: \"not_run\", selftest.ok: null and healthy: null; exit 0 is not a test pass. Run leerness selftest --json explicitly, or opt doctor into selftest with LEERNESS_DOCTOR_SELFTEST=1. There is no doctor --selftest flag."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.305",
+      "date": "2026-10-16",
+      "title": "2026-10-16",
+      "titlePlain": "2026-10-16",
+      "summary": "",
+      "highlights": [
+        "Fixed: on Windows with Node 23.x, 24.0.0-24.21.x, 25.x or 26.0.0-26.8.x, a removal that failed (a file or folder another process holds: an editor, antivirus, a shell's working directory) could end leerness without any error when the path had a character outside the system code page, and on other non-ASCII paths the error named a garbled path (T-0365). This is a Node bug: when fs.rmSync fails, Node builds the error from the absolute path given, converted with the ANSI code page, which ends the process for a character the code page cannot hold (exit code 0xC0000409; no try/catch sees it). Node fixed it in 24.22.0 and 26.9.0; 22.x and older are not affected. Measured on this PC (Node 26.3.0, code page 949): the process ended for e-acute, u-umlaut, n-tilde, Thai, Arabic, an emoji and a CJK Extension B character, and not for ASCII, Hangul, hanja, kana, Cyrillic, Greek, the euro sign or the other characters code page 949 holds; also for a single held file; read-only files are removed normally.",
+        "Tests: scripts/safe-remove-probe.js (new, in npm run test:temp-cleanup), twenty-nine cases: the version bounds on Windows, Linux and macOS; which paths are isolated (ASCII paths are not; relative, Buffer and Hangul paths); without the isolate option an ASCII path is exactly one fs.rmSync call and a non-ASCII one is isolated only with the bug; where it is off, removeSync is exactly one fs.rmSync call with the same arguments; a full folder goes to the child as the absolute path this process resolved, also for a drive-relative D:rel, with the four option values it uses; bad options are rejected before anything is removed, with fs.rmSync's error; options are read as Node reads them (an inherited or non-enumerable recursive does not count; a BigInt extra, a cycle or a toJSON changes nothing; each option is read once, as by fs.rmSync, getters included); the child removes a relative path from this working directory and runs without NODE_OPTIONS; an empty path removes nothing, as fs.rmSync; under --dry-run the removal is refused at the folder, also when it is spelled with a trailing separator or given as a URL with a search part, and nothing inside goes, and where the guard allows the folder (a *.lock folder) all of it goes, as with fs.rmSync (where fs.rmSync is native and asks the guard once; on Node 22 and older it asks for each entry, and the case says so and is skipped); a nested tree with a read-only file and non-ASCII names is removed; links are removed as links and their targets kept; the same results as fs.rmSync for a missing path (with and without force), a folder without recursive, a file, an empty folder and a full folder; this process never calls fs.rmSync on the target of an isolated removal; a failure names the target with its code, and a child ended by the bug is an EPERM error; a held file is waited out with maxRetries; the removal sites use removeSync; on Windows, leerness skill remove with a held folder under a path with an emoji ends with an error, the npm temp cleanup reports the folder as not cleaned, and removeTree fails with the code and waits out a short hold, instead of the process ending; the env flag and the advisory in English and Korean; selftest prints the advisory in the language chosen with LEERNESS_LANG; the selftest case. On this PC the probe's first version passed 0 of 15 cases on the 1.36.304 code, and with lib/ switched but bin/ and scripts/ not, the three Windows cases ended the process (0xC0000409). selftest has one more case. scripts/test-node-runner-probe.js injects its fixture hold into rmdirSync as well; scripts/temp-cleanup-probe.js skips its direct fs.rmSync report on an affected Node with a non-ASCII temp path."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.304",
+      "date": "2026-10-16",
+      "title": "2026-10-16",
+      "titlePlain": "2026-10-16",
+      "summary": "",
+      "highlights": [
+        "Fixed (tests): probes and e2e cases left their temp folders behind (T-0357). On 2026-10-14 this PC's temp directory held 8,434 leerness-* folders under 332 name prefixes; 5,142 of them came from e2e.js case sandboxes and 1,243 from the memory probes' arena (T-0354 fixed that one). The test runner now removes them: the test process records the folders it makes, and scripts/ci-shard.js removes them after the test ended with exit status 0.",
+        "Tests: scripts/temp-cleanup-probe.js has twenty-seven cases (four before) and scripts/ci-shard-probe.js three more (seventeen):"
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.303",
+      "date": "2026-10-15",
+      "title": "2026-10-15",
+      "titlePlain": "2026-10-15",
+      "summary": "",
+      "highlights": [
+        "Fixed (tests): scripts/ci-shard.js passed its own LEERNESS_CI_SHARD_TIMES to the leaves it runs, so scripts/ci-shard-probe.js, which runs the runner itself, overwrote the outer run's times file in the middle of a local full run (found in a full run for this release; the outer runner rewrote the file at its end, so the stored times were right). Leaves no longer see the variable, the way e2eShard already hides its own. CI does not set it. A new probe case fails on the 1.36.302 runner (13/14) and passes now (14/14) (T-0364).",
+        "Not shipped: T-0357, removing the temp folders a test made after it ends with exit code 0, was planned for this release in a simplified form. Its four review rounds found 16 more problems in the exit-time decision and in which folders it records (6, 6, 2 and 2; the first 14 fixed, each with a test that fails on the reviewed code). By the owner's decision before the fourth round, this release ships only the change above, and T-0357 continues separately.",
+        "Not changed: contract verify still counts exports written inside comments and strings. This was investigated and deferred on purpose in 1.36.18 (a comment masker without a parser deleted real code in review, which blocks valid contracts); T-0361 is on hold until a real parser is an option."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.302",
+      "date": "2026-10-14",
+      "title": "2026-10-14",
+      "titlePlain": "2026-10-14",
+      "summary": "",
+      "highlights": [
+        "Fixed (tests): store-values-probe's two skill publish tests failed when a run crossed UTC midnight (T-0358; seen once in a Linux Docker node:20 run during the 1.36.299 release).",
+        "Changed: CI shard weights for npm leaves now come from the first sharded CI run (T-0360; run 38481240201, 1.36.301), the median of each leaf's ci-shard: ok time over the Windows fast and gate commands jobs; 1.36.301 had measured them on a PC under load.",
+        "Not changed: drift still reads a tracker dated the previous UTC day as stale from the first minute of the new UTC day, which blocks skill publish until --no-security-check or a task update (reported, a product decision). contract verify counts exports written inside comments and strings (found during this release, T-0361)."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.301",
+      "date": "2026-10-14",
+      "title": "2026-10-14",
+      "titlePlain": "2026-10-14",
+      "summary": "",
+      "highlights": [
+        "Changed: public CI runs its long work in parallel shards (T-0359). 1.36.300's CI run (38332288454) took five hours: each Windows gate job (199-300 min) ran e2e.js after test:commands, and the Windows fast job took 46 min (79 min in 1.36.299's run 38193803239).",
+        "Fixed: a command waiting for a workspace migration failed when the migration took longer than the lock wait (T-0348). Such a migration is another command moving a legacy .harness workspace to .leerness.",
+        "Fixed: leerness readme sync counted only column-0 total++; lines for a README e2e badge, so a case whose counter sits inside a shard guard was not counted. Projects without guards count as before."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.300",
+      "date": "2026-10-13",
+      "title": "2026-10-13",
+      "titlePlain": "2026-10-13",
+      "summary": "",
+      "highlights": [
+        "Fixed: leerness lazy detect --auto-track registered TODOs that a task already covered (T-0345).",
+        "Tests (T-0345, T-0346):"
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.299",
+      "date": "2026-10-12",
+      "title": "2026-10-12",
+      "titlePlain": "2026-10-12",
+      "summary": "",
+      "highlights": [
+        "Fixed: on Windows, leerness skill publish made a .zip instead of the .tgz when Git for Windows' GNU tar came first on PATH, as it does in Git Bash and in agent shells built on it (T-0352).",
+        "Fixed: on Windows, leerness path-setup --apply could take a different folder for the npm bin folder and not add it (T-0353).",
+        "Fixed: the recovery bundle that a memory write saves to the temp folder after a runtime-layout failure could be written inside the project (T-0349). The check that keeps it out compared the project and the temp folder as spelled."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.298",
+      "date": "2026-10-11",
+      "title": "2026-10-11",
+      "titlePlain": "2026-10-11",
+      "summary": "",
+      "highlights": [
+        "Fixed: on Windows, leerness path-setup --apply never registered the npm bin folder in the user PATH (T-0351). This was so from 1.9.254.",
+        "Fixed: a decisions or lessons restore with an explicit write policy (--write-policy-json, or writePolicyJson in MCP) was refused with \"snapshot does not belong to this file\" when the project path was spelled differently from its real path (T-0350, listed under \"Not fixed here\" in 1.36.297).",
+        "Tests (T-0351, T-0350):"
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.297",
+      "date": "2026-10-11",
+      "title": "2026-10-11",
+      "titlePlain": "2026-10-11",
+      "summary": "",
+      "highlights": [
+        "Fixed: on Windows, decision, lesson and memory writes that replace an existing file could take 20 s or more per file, or fail with \"Windows metadata-preserving replacement failed: spawnSync ... powershell.exe ETIMEDOUT\" (T-0343). This happened when Leerness ran in an environment with no PSModulePath.",
+        "Fixed: on Linux and macOS, commands no longer act on a file that another writer is publishing (T-0343). Publication there renames the file away and links the new bytes while it holds the file's lock, so for a moment the file is missing. These commands checked whether the file exists before taking that lock. Each one now checks under the lock:",
+        "Fixed: memory footprint, memory write admission and encoding check now see a file added to a directory while they scan it, even when the directory's timestamps do not change (T-0343). Each now lists the scanned directories again and compares the names. Before, these checks compared the directory's lstat only. Measured over 2,000 adds, that lstat stayed the same 1,986-1,990 times on Linux (4 ms timestamp ticks) and 1,478 times on Windows. Before, encoding check could report complete coverage while it missed such a file."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.296",
+      "date": "2026-10-02",
+      "title": "2026-10-02",
+      "titlePlain": "2026-10-02",
+      "summary": "",
+      "highlights": [
+        "Review control and UI review in deep project folders on Windows now stop with a clear code instead of a Git failure, and Leerness never writes a ref the user's own Git cannot read (T-0326). Every ref Leerness keeps for them (refs/leerness/<family>/v1/project-<64 hex>/<64 hex>: the authority floor, review runs, attempts, dispatches, results, proof use, provider observations, locators and review-control batches) has 166 to 176 characters. On Windows, Git without core.longpaths cannot lock a ref whose lock file path reaches 260 characters, nor read one whose file path does (measured with Git for Windows 2.54.0: update-ref works up to a 259-character lock path, a read up to a 259-character ref path), so with an ordinary .git the first calls failed from a 73-character project folder and every one from 88, as git_failed or publication_uncertain. Before such a call, Leerness now asks the user's own Git to read a ref name of the same path length that Leerness never creates (git symbolic-ref -q, which writes nothing); if Git cannot, the call fails git_long_paths_required before Git runs and writes no ref. Because Git answers itself, this follows how it combines configuration levels, the reftable format and the path spelling it uses. With core.longpaths on (git config core.longpaths true; in Git for Windows 2.54.0 a global false wins over the repository's true) those calls work. Leerness adds no long-path option to its own Git calls: measured with the same Git, the user's own Git without core.longpaths cannot read a ref written that way, and git log --all (exit 128), git fsck (exit 2), git gc, git repack -a -d and git prune (exit 128) and git maintenance run --task=gc (exit 1) then fail in that repository. Turning core.longpaths off again later brings those failures back for refs already written. In a narrow range of folder depths, where some families fit and a longer one does not, a flow can still stop partway, now with this code. Other platforms are unchanged.",
+        "Found while running the full test suite from a temporary folder 11 characters deeper than usual (the authority-floor suite failed 13/13 and passed from the default folder). Tests, with the user's global and system Git configuration replaced by test files: in a project deep enough that every ref is past the limit, an authority-floor initialization and opening (scripts/ui-review-authority-floor-probe.js), a review-control claim and read (scripts/review-control-probe.js) and a UI review run observation (scripts/ui-review-run-probe.js) are refused on Windows without changing any file in the project, and work once core.longpaths is on in the repository (the first two) or in the global configuration (the third), after which the user's own git log --all and git fsck succeed (and git gc for the floor). At the exact boundary, without the setting, a claim whose lock path has 259 characters (with a capital dotted I in the folder name) works, one whose lock path has 260 is refused without writing a ref, and a claim whose ref path has 259 and lock path 264 characters, written with the setting on, can still be read but not advanced. With a global true and a repository false, and with a global false and a repository true, a claim is refused exactly when the user's own Git cannot lock a ref of the same length, and what is written is readable by that Git. A reftable repository in a deep folder needs no setting, a path given to ls-tree after -- is not taken for a ref, and a damaged control ref in a deep folder with the setting on gets the same code as in a shallow one. A provider observation whose ref alone is past the limit (scripts/openai-ui-review-observation-probe.js) is refused with this code rather than publication_uncertain, and a later GET publishes it once the setting is on, without a second POST. On other platforms every case works without the setting. docs/review-control-api.md lists the new code and the limits.",
+        "lesson drop and decision drop no longer refuse entries whose text the Markdown archive could not carry, so a lesson saved with surrounding spaces, only spaces, several lines or a tab can be removed and restored (T-0328). The archive is one line per field with control characters made spaces, and its reader trims, so such entries failed the lossless-archive check (archive_lossy) and stayed in the store for good, although lesson save keeps text as given. The owner chose exact preservation: an entry whose known fields hold a string (or null) the plain lines do not give back gets one more archive line right after its heading, - Exact JSON: {...}, holding all its known fields; DEL, C1 controls and the line and paragraph separators are escaped as well. Its plain lines follow as before for other readers, and entries the plain lines carry get no extra line, so existing archives and ordinary drops keep their bytes. memory restore reads such an entry from the exact line alone and brings it back exactly; a cut that removes the line also removes the plain lines after it. Both checks run on what a restore reads, the archive as stored in UTF-8 (a lone surrogate would become U+FFFD) and the selected block trimmed. A selection is refused as archive_entry_invalid without writes, also when its other entries are intact, when any heading section in it gives no entry: an exact line that is damaged or cut off at the marker, an exact section that differs from what the writer wrote for its entry (an edited heading or plain line, or the next entry's lines after its heading was removed), a plain section holding two entries, an entry that lost its lines, an exact line that lost its heading, or a section that is not an entry. Before, such a section was left out while the whole drop block was removed. This changes older archives with a ### Notes section added by hand inside a drop block, or a note line starting with - Exact JSON: the restore now stops and names the repair (move the notes out of the block, rename the line). A bare ### (an empty date or title whose trailing space an editor stripped, or a cut right after such a heading) starts its own section instead of joining the entry before it. A block with an exact line is read from it when the section matches what the writer wrote, line endings and trailing spaces aside; a plain decision block headed \"Template\" is still skipped. Hand-edited or cut archives are protected only in the tested cases: a cut right after a decision's heading still restores a heading-only decision, an indented exact line is read as plain text, and a cut that removes whole entries or falls inside a heading line cannot be noticed (the archive does not record how many entries a drop removed); T-0331 closes this class for new drops with an integrity record (below). Untouched drops of several entries whose non-final entry ends with an NBSP or another space JavaScript trims restore exactly (they were refused during review round 4). Conflict checks read the entries the restore will write, rendered like the active side, so a cut after an exact line no longer hides a duplicate; for decisions they keep titles starting with \"Template\", so an undated \"Template x\" decision, which now drops through its exact line, is not restored over an active one without --force. A drop by a target containing quotes is selectable, listed by memory archive list and counted by memory status, health and session close (one header reading for all of them and brainstorm). Unknown fields and values that are neither strings nor null are still refused. T-0193's two tests that pinned the refusal of multi-line values now check drop and exact restore instead."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.295",
+      "date": "2026-09-30",
+      "title": "2026-09-30",
+      "titlePlain": "2026-09-30",
+      "summary": "",
+      "highlights": [
+        "Data features get the create, read, update and delete operations they need, by default (owner request). The owner chose guidance plus an automatic check at completion that never blocks, for new features and for changes to existing ones, with the four operations plus quality items as the standard.",
+        "AGENTS.md (standard mode, Korean and English) has a new rule: for each entity, decide which operations it needs, implement each one end to end (storage, API, UI, permissions and validation, tests), and give the reason for any operation left out in the task evidence. Existing projects get it through leerness update (migrate), which keeps custom AGENTS.md text. Minimal mode, whose AGENTS.md has no rule list, is unchanged; its projects still get the checks below.",
+        "leerness lens crud: six questions in Korean and English (which operations each entity needs and why any is left out; whether each operation reaches from storage to the UI; list and detail reading, including a missing ID and other users' records; server-side validation, partial updates and concurrent edits; what delete means; success and failure tests). The crud lens is outside the lens domain cap, so no existing lens line is displaced."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.294",
+      "date": "2026-09-30",
+      "title": "2026-09-30",
+      "titlePlain": "2026-09-30",
+      "summary": "",
+      "highlights": [
+        "Saved API skills (.leerness/api-skills/) now match the current task. handoff, handoff --json, health --json and session close --json built the match text from the in-progress row's title and notes, which progress rows do not have, so the text was always blank and nothing matched: handoff always printed \"N API skill(s) saved (none match the current task)\". The four now share one helper that uses the row's request and next action, skipping a placeholder next action such as the default write the next action.",
+        "The matcher now ignores common words and bare URL parts (the, api, https, com, the existing keyword stopwords, …). They had matched every saved skill: once the match text was real, every saved skill would have been listed, and the audit already missed its \"API task without a matching skill\" warning whenever any saved skill contained a word such as \"the\". A Korean token is also tried without a trailing particle (결제를 → 결제). An explicit api-skill match query made only of such words still searches with them.",
+        "The audit's API-task check already read the right fields but also counted a placeholder next action, whose words (write, 다음, 작성) matched any saved skill containing them and hid its warning. It now uses the same helper (plus the row's evidence, as before)."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.293",
+      "date": "2026-09-30",
+      "title": "2026-09-30",
+      "titlePlain": "2026-09-30",
+      "summary": "",
+      "highlights": [
+        "decisions.md and lessons.md headers follow the harness language. decision add, lesson save and the other memory writers re-render these files behind a generated header, which was Korean in every project, so an English project's decisions.md began with ## Template (예시 — …) after its first decision. The header now follows the harness authoring language: an explicit --authoring-language, else the stored project language (manifest, then .leerness/LANGUAGE); a command's --language or LEERNESS_LANG does not change the file, and projects without a stored language keep the Korean header.",
+        "Existing files keep working. The generated prefix is still checked (projection_diverged guards hand edits), and it now accepts either the English or the Korean header, so a file written by an earlier version or before a language change is not refused; the next write replaces only that header, while records and appended text must match exactly. The write preflight and admission budget accept either header and size the one that will be written. Korean projects are written byte for byte as before: the same writes with the previous and the current library left 8 of 8 decisions and lessons files identical, and the English control differed. memory-migration bundles still render the Korean header, because their verification re-renders recorded bytes; the next ordinary write replaces it.",
+        "scripts/memory-language-probe.js (npm run test:memory-language) covers English and Korean projects for both files, a header of the other language accepted and replaced with the appended note kept, hand edits refused under either header with no file changed, the preflight's acceptance and exact projection size for each language pair, and the language source."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.292",
+      "date": "2026-09-30",
+      "title": "2026-09-30",
+      "titlePlain": "2026-09-30",
+      "summary": "",
+      "highlights": [
+        "English handoff no longer prints Korean-only tool text. An English project on Korean Windows saw the terminal-encoding notice, skill suggestions, the official-skill cache note, the next-step suggestions and the compact 다음: line in Korean. Every string the tool writes on the handoff text, --compact, --pulse, --json and workspace (--include, --all-apps) paths, in the SessionStart hook context and in the pre-handoff drift and not-initialized banners now follows the project language; 168 string literals were wrapped in a language helper whose first argument is the unchanged Korean text. Helper text these paths print follows it too: next-step titles, abnormal-shutdown details and resume guide, session blind spots and short session flags, the version-skew warning, shell-script risk text, and built-in skill descriptions, for which English shows the description's English sentence or the skill's English name. Document bodies and user data are printed as stored.",
+        "Korean output is unchanged: 24 Korean scenarios (fresh standard and minimal projects and a fixture raising 20 conditional sections, each as handoff, compact, pulse, JSON, hook and compact with a session flag; plus workspace, not-initialized, missing-path and version-skew runs) matched the previous CLI byte for byte, and the same comparison in English differed in all 24.",
+        "scripts/handoff-i18n-probe.js (npm run test:handoff-i18n, also in test:i18n, test, test:core and test:fast) checks fresh English projects (handoff, compact, pulse, JSON, hook, short session flags), a fixture raising 20 conditional sections (24 checks) in English and in Korean, the terminal-encoding notice (Windows code page 949, or a POSIX locale without UTF-8), workspace, not-initialized, missing-path and version-skew output, and a static guard that fails when a Korean string literal on these paths is not the Korean argument of a language helper. Breaking each of 16 localizations in an isolated copy made its targeted check fail (16 of 16), after a control run in which every targeted check passed; one of them, an unwrapped string in a section no fixture raises, is caught only by the static guard."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.291",
+      "date": "2026-09-30",
+      "title": "2026-09-30",
+      "titlePlain": "2026-09-30",
+      "summary": "",
+      "highlights": [
+        "Staged reviewers: review-feedback start accepts a v2 contract (leerness.review-feedback-contract/v2) with 1 to 5 ordered stages, for example a first and a final reviewer, each with its reviewer and maxRounds. The stages review the shared frozen scope and criteria in order, and each applies the single-reviewer rules to its own rounds and budget. A NO GO is re-reviewed by the stage that gave it; the next stage starts once it passes, and the review is GO when the last stage passes. The same model may serve several stages, but a v2 round names its reviewerSession, which cannot be a session another stage used (feedback_session_reused) or the session that recorded the reviewed implementation attempt (feedback_session_not_independent). Sessions are declared strings, not authenticated. agents record reviewed --feedback-round binds the latest round of that round's stage. Single-reviewer contracts and their history are unchanged; the 46 existing review-feedback probe cases pass unmodified.",
+        "Route to GO: human output of review-feedback start|submit|show is written in the project language (--language ko|en, then LEERNESS_LANG, the project manifest, Korean); it was English only. Section markers, status values and JSON text are the same in every language, and the English report outside the new block is byte-identical to 1.36.290 for six single-reviewer states. The report begins with a [GO_ROUTE] checklist. It lists the stage and reviewer, the rounds used and reviews left, each open blocker's required outcome with every acceptance check marked passed or open with its latest status and evidence, the fixed criteria and the regression check, the owner decisions when the review stopped, and otherwise numbered next steps with the agents record commands. JSON adds goRoute and nextRoundTemplate, a skeleton of the next round. Its placeholders and empty evidence lists are invalid on purpose: each of its 12 placeholders (13 in a staged review) is rejected on its own, and the checks of already resolved issues come prefilled as passed.",
+        "Reviewer guidance (AGENTS.md, the review checklist, reviewer role and dispatch prompts) asks for TO_GO as a numbered checklist in fix order: location, evidence and how to reproduce, the required behaviour, each check with how it will be verified and the evidence needed, then the pending criteria and regression check, the reviews left and the next steps. It describes staged reviewers and their session rule. A fresh English project's context budget grows by 219 tokens in standard mode (10,849 of 12,000) and by 218 in minimal mode (1,825 of 2,200). Both totals include the Korean-Windows code-page notice that handoff prints on this machine, about 70 tokens that the 1.36.290 figures did not include."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.290",
+      "date": "2026-09-29",
+      "title": "2026-09-29",
+      "titlePlain": "2026-09-29",
+      "summary": "",
+      "highlights": [
+        "Generated instructions keep one full copy of the reviewer protocol and the context-reading paragraph, in AGENTS.md, because Leerness serves several agents. This holds in standard and minimal mode. CLAUDE.md imports AGENTS.md with an @AGENTS.md line, which Claude Code loads at launch, and keeps the three core rules. The Cursor rule, the Copilot instructions and the session workflow point to AGENTS.md. The protocol had been appended to four files and the paragraph to five, so a session start counted each three times: a fresh English project with one task, decision and plan measured 12,076 of its 12,000-token context budget (exit 1), and now measures 10,560. Minimal mode's paragraph no longer names context-routing.md, because minimal follows the paragraph directly and the budget loaded that document. The minimal budget is 2,200 tokens instead of 1,200, since minimal now carries the full protocol: a fresh English minimal project measured 4,148 and now 1,537.",
+        "e2e: 18 checks that pass on 1.36.188 were failing, unnoticed because the 2.9-hour suite had not been run in full. Each was bisected over 185 commits to its first failing commit. Thirteen followed intended changes and now assert the current behaviour: icon removal (1.36.237), rule observations (1.36.238), compact rules and delegation brief (1.36.255), legacy prose retention (1.36.262), setup-agents removal (1.36.280), and the checked-projection and lossless-archive refusals (1.36.191, 1.36.190): the migrate fixture is now a renderer-written projection, and the concurrent-drop fixture is created with decision add instead of hand-written JSON, which both refusals rejected before any race.",
+        "Test harness: the lock probe and the race harness now observe checked memory-output publication (a hard link, or PowerShell File.Replace on Windows) introduced in 1.36.190. Before, 8 of 11 lost-update races were never created and the lock invariant saw 16 of 41 state writes. Now all 11 pairs race and keep both records, and all 41 writes are observed under their locks."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.289",
+      "date": "2026-09-29",
+      "title": "2026-09-29",
+      "titlePlain": "2026-09-29",
+      "summary": "",
+      "highlights": [
+        "UI review questions: each of the five questions in a review packet now asks the reviewer to read every visible string and accessible name, not only scanner candidates, and to decide whether it speaks to the user or to the builder. Each gives concrete cues (requirement sentences, build or fallback narration, preview framing, criteria such as \"within 3 seconds\", raw values) and names the case that is not a finding. On the 324-surface held-out corpus a Codex reviewer separated leakage from clean copy perfectly with both the previous and the new questions (180/180, 0/144 false alerts), so no detection gain was measurable there.",
+        "Browser collector: the placeholder of a visible text field is collected as its own dom-placeholder surface and scanned as the placeholder attribute. Chromium drops it from the accessible name once aria-label or a label names the field, so <input aria-label=\"Email\" placeholder=\"TODO: …\"> was never scanned. The field's value is still never read, a placeholder already used as the accessible name is not collected twice, and hidden, transparent, zero-size and non-text controls contribute none.",
+        "ui-boundary-browser-probe.js --cdp (npm run test:ui-boundary-cdp) runs the real-browser controls over plain CDP against an installed Chrome or Edge (Node 22+), without Playwright. In headless Chrome 154 and Edge 154 all 91 checks pass, including the 22 existing real-browser controls, which had never run on this machine, and 5 new placeholder controls."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.288",
+      "date": "2026-09-29",
+      "title": "2026-09-29",
+      "titlePlain": "2026-09-29",
+      "summary": "",
+      "highlights": [
+        "Add UI copy guidance for the agent that builds screens. init installs .leerness/ui-copy-boundary.md and a ui-copy-boundary skill for Claude Code (.claude/skills/) and Codex (.agents/skills/) in the project language: for each visible string, ask whether it speaks to the user or to the builder, and keep specifications, criteria, implementation narration, notes, placeholder copy and raw values off the screen. The files are managed (re-install refreshes them and keeps a section the team appended); init --minimal leaves them out. In a blind A/B (four screens, one generation each, labelled by a separate Codex run), 33 of 366 strings were builder-facing without the guide, 0 of 272 with its draft wording and 0 of 263 with the final wording; about half of the 33 were preview framing invited by the experiment's own instruction. In a project installed this way, Codex opened the skill for a UI task and not for a backend task (one run each); Claude Code was not observed.",
+        "UI boundary scanner v2 (leerness.ui-boundary-scanner/v2): rules match through full-width characters, non-breaking or wide spaces and zero-width characters while findings keep the supplied bytes; new signals for bilingual developer-note labels, placeholder and maintenance copy, Korean debug labels, exception text after a label, camelCase metadata keys, [object Object], unresolved {{x}}/${x}/%s, missing values, raw i18n keys and JSON dumps. On an independent 324-surface corpus detection rose from 5/180 to 25/180 and false alerts from 6/144 to 32/144, most of them in template editors and other tooling text the corpus includes on purpose; requirement, criteria and narration wording stays unmatched. Evidence digests include the scanner version, so v1-bound reviews are stale for v2 results.",
+        "An independent Codex review found six defects, all reproduced and fixed: invalid YAML in the English skill description, is/는 connectives excusing [object Object], any \"variable\"/\"template\" word excusing an unresolved placeholder, JSON parsed from the normalised view or refused after a line break, a shorter domain list than documented, and a 129 ms note-label backtrack (now 2.5 ms)."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.287",
+      "date": "2026-09-28",
+      "title": "2026-09-28",
+      "titlePlain": "2026-09-28",
+      "summary": "",
+      "highlights": [
+        "Load the skill catalog on first use and reuse the npm root -g result from a machine cache keyed by node, npm and npm configuration, so commands that never read skills start no npm process (Windows, 5-run interleaved medians: --version 329→137 ms, task list --json 527→338 ms).",
+        "Collect the runtime environment once per process and probe tool versions only for env summary. Default handoff reuses the 18-tool inventory per project until PATH, the executable names in a PATH directory, a probed executable, the project's version-manager files or related environment variables change, or 24 hours pass; --writeback and env detect always probe (handoff --json 3259→1370 ms; text handoff 10254→2483 ms with a warm cache, 7808 ms cold). Machine caches live in the per-user state directory (LEERNESS_CACHE_DIR overrides it), keep the 32 most recent entries and are never written under --dry-run.",
+        "Default text handoff no longer writes the tracked active-wakeups.json or next-action-queue.json, restoring the zero tracked-write contract. It still shows the missed wakeup and the suggestions; handoff --writeback records them."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.286",
+      "date": "2026-09-27",
+      "title": "2026-09-27",
+      "titlePlain": "2026-09-27",
+      "summary": "",
+      "highlights": [
+        "Prevent an unclaimed generated .leerness/cache/ file from causing a strict false failure for an already committed claim in projects without the ignore rule.",
+        "Keep strict comparison for actual source changes and explicitly claimed cache files; cover single-task and read-only all-claim checks with a regression fixture."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.285",
+      "date": "2026-09-27",
+      "title": "2026-09-27",
+      "titlePlain": "2026-09-27",
+      "summary": "",
+      "highlights": [
+        "Check Git working-tree status once for a read-only verify-claim --all sweep, while keeping individual claim verdicts and baseline policy unchanged. An empty sweep makes no status request.",
+        "Keep per-claim Git checks when --run-tests or --referee executes project code, so a file changed during the sweep can affect later claims. A focused regression probe counts the real Git requests and checks verdict parity."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.284",
+      "date": "2026-09-26",
+      "title": "2026-09-26",
+      "titlePlain": "2026-09-26",
+      "summary": "",
+      "highlights": [
+        "Optionally compare the local Firestore response with the Firebase Emulator Hub's advertised Firestore host and port. The old response format remains unchanged when no hub port is supplied.",
+        "Preserve the distinction between a matching, unauthenticated hub advertisement and verified project identity or test readiness. An isolated live emulator reported the same mapping for a different requested project ID.",
+        "On supported Node runtimes, run one directly selected test without an extra Node test worker so Windows timeouts can stop it promptly. Give the Windows process-tree termination command more time for named npm scripts; its own detached descendants remain a best-effort limit."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.283",
+      "date": "2026-09-25",
+      "title": "2026-09-25",
+      "titlePlain": "2026-09-25",
+      "summary": "",
+      "highlights": [
+        "Add a bounded, read-only test-plan firestore-probe for the local Firestore emulator rule-coverage response shape. It distinguishes connection, HTTP, content-type and JSON-shape failures without returning response bodies or running tests.",
+        "Keep project identity, service readiness and test-pass claims false. A live isolated emulator returned the same shape for the configured and a different project ID, so this observation alone cannot authenticate the service."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.282",
+      "date": "2026-09-25",
+      "title": "2026-09-25",
+      "titlePlain": "2026-09-25",
+      "summary": "",
+      "highlights": [
+        "Add an explicit test-run suite-list observation for trusted Node wrappers that emit a bounded --list JSON manifest. It distinguishes a selected, skipped or absent target from mere script-name presence, and accepts a focused list only when the target is the sole selected entry.",
+        "Keep list mode separate from execution-mode selector proof and test-pass evidence. The reference Functions wrapper listed 103 selected and 3 skipped tests, including a retired named script; no test or project migration was run there."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.281",
+      "date": "2026-09-25",
+      "title": "2026-09-25",
+      "titlePlain": "2026-09-25",
+      "summary": "",
+      "highlights": [
+        "Add an opt-in test-run npm-script path for TEST-01. It executes one exact named npm script only when the earlier script probe's command, package and script digests still match; direct npm pre/post hooks are rejected, and a post-run package change invalidates the observed exit.",
+        "Report the process exit without claiming an individual test was selected or passed. Test output is not returned; timeouts attempt to terminate the child process tree. Service identity, reusable evidence and full CI remain separate."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.280",
+      "date": "2026-09-25",
+      "title": "2026-09-25",
+      "titlePlain": "2026-09-25",
+      "summary": "",
+      "highlights": [
+        "Remove the CLI-agent activation question and the setup-agents command. init, migrate and updates no longer create or reset external-agent enable flags; existing project values remain intact. The old --no-setup-agents flag is accepted as a no-op for existing scripts.",
+        "Codex, Claude Code and other programs still consume the generated harness instructions and adapters without this activation step. Existing explicit Leerness agent-dispatch settings remain available for projects that already use them."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.279",
+      "date": "2026-09-25",
+      "title": "2026-09-25",
+      "titlePlain": "2026-09-25",
+      "summary": "",
+      "highlights": [
+        "Add an explicit direct Node test runner for TEST-01. It checks the current Node selector with a controlled zero/one/multiple fixture, then runs one declared in-project test file with an exact escaped name and event-only output.",
+        "Reject zero or multiple matches, skipped or failed tests, timeout and reporter overflow as focused passes. The read-only test-plan commands remain separate; npm wrapper selection, source/environment-bound receipts and final CI remain unverified."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.278",
+      "date": "2026-09-25",
+      "title": "2026-09-25",
+      "titlePlain": "2026-09-25",
+      "summary": "",
+      "highlights": [
+        "Add a read-only named npm script probe for TEST-01. It checks an exact test:<failedTestId> script in a project or nested package, rejects unverified forwarded filter arguments, and keeps every test unrun and runner-selection/coverage flags unverified.",
+        "Validate package paths, size, UTF-8 and duplicate JSON keys before reporting digests. A real read-only Functions project inspection confirmed an individual script and rejected a filter appended to its whole-suite wrapper; no project files or tests were changed."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.277",
+      "date": "2026-09-25",
+      "title": "2026-09-25",
+      "titlePlain": "2026-09-25",
+      "summary": "",
+      "highlights": [
+        "Add a bounded read-only loopback HTTP response probe for the approved TEST-01 work. It checks a declared status and optional body marker, separates mismatches from connection/timeout errors, and never promotes a matching response to test, service-identity or final-CI evidence.",
+        "Keep project runner selection, service-specific protocol checks, revision-bound receipts, cross-process sharing and final gates as separate follow-ups."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.276",
+      "date": "2026-09-25",
+      "title": "2026-09-25",
+      "titlePlain": "2026-09-25",
+      "summary": "",
+      "highlights": [
+        "Reuse a native Git location on Windows only while the caller environment, resolved working directory and inspected PATH candidate files remain unchanged. A changed or unreadable path falls back to the original system where.exe lookup; shell-free execution and cwd-shadow rejection remain in place.",
+        "Add a Windows regression check for unchanged, inserted, replaced and removed Git candidates, environment changes, cwd shadows, junction retargeting and caller mutation to the runtime tier. A measured publication case fell from 225 to 117 seconds with the same 1,579 Git commands; full-suite results are tracked separately."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.275",
+      "date": "2026-09-24",
+      "title": "2026-09-24",
+      "titlePlain": "2026-09-24",
+      "summary": "",
+      "highlights": [
+        "Fix an intermittent Windows runtime-layout test failure: while an exclusive writer holds a lock, its heartbeat legitimately updates the lock owner's modification time. The read-only fixture now ignores only that declared timestamp, while continuing to reject changes to owner bytes and other paths. This also prevents the fixture's own assertion from interrupting the hard-link cleanup recovery test.",
+        "Keep fast smoke focused: the platform check runs its one Windows path selftest case instead of all 355, and the generic smoke check no longer repeats the full selftest. test:core and npm test still run the complete selftest explicitly.",
+        "Read the current generated handoff section in lazy detect when older authored content is preserved after it. A retained init placeholder no longer makes a successful session close and verification look incomplete; malformed generated markers still block."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.274",
+      "date": "2026-09-24",
+      "title": "2026-09-24",
+      "titlePlain": "2026-09-24",
+      "summary": "",
+      "highlights": [
+        "Add the next approved TEST-01 stage: a bounded, read-only loopback TCP probe. It distinguishes reachable ports, connection refusals, timeouts and other connection errors without running tests or claiming service health. The probe rejects external hosts and is included in the existing focused test-plan check."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.273",
+      "date": "2026-09-24",
+      "title": "2026-09-24",
+      "titlePlain": "2026-09-24",
+      "summary": "",
+      "highlights": [
+        "Add the first approved TEST-01 stage: a read-only plan for declared failed, related and final checks. Reject unmapped or ambiguous failures, surface missing final coverage and declared service blockers, and keep every selected check marked unrun. Wire the focused probe into the local test tiers. Actual test execution, readiness observation, result reuse and CI skipping remain separate work."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.272",
+      "date": "2026-09-23",
+      "title": "2026-09-23",
+      "titlePlain": "2026-09-23",
+      "summary": "",
+      "highlights": [
+        "Add opt-in, evidence-backed plain-language reporting with one shared policy, two agent skill pointers, a default-off project toggle and scoped handoff status. Add an advisory UI information check that distinguishes repeated-fact candidates, semantic review, unknown evidence and purposeful repetition without removing UI or granting approval. Remove one repeated gate explanation from the Leerness dashboard. Keep project-a migration owner-managed and use it only as read-only usage evidence for Leerness development."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.271",
+      "date": "2026-09-23",
+      "title": "2026-09-23",
+      "titlePlain": "2026-09-23",
+      "summary": "",
+      "highlights": [
+        "Name the main session owner in generated start, shared-writeback and close requirements so delegated workers and reviewers do not inherit conflicting session-wide commands. Retire only the exact older Korean lines from a managed migration when the original is backed up byte-for-byte; preserve edited and custom instructions. A copied-project rehearsal preserves task/rule state, while the live project update remains pending concurrent work."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.270",
+      "date": "2026-09-23",
+      "title": "2026-09-23",
+      "titlePlain": "2026-09-23",
+      "summary": "",
+      "highlights": [
+        "Keep session-close handoffs aligned with the owner's current task priority: explicit task selection, then numbered owner priorities, then the most recently updated actionable task. Report the selected task and its source; reject invalid selections and ambiguous priority markers before changing documents. Recheck the plan before publication and preserve authored rules."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.269",
+      "date": "2026-09-23",
+      "title": "2026-09-23",
+      "titlePlain": "2026-09-23",
+      "summary": "",
+      "highlights": [
+        "Keep old generated start, close and review-wide instructions from returning during managed Claude, Cursor and Copilot migrations when an exact original backup exists. Preserve edited and project-specific text. Honor migrate --no-env when skipping environment file generation and show the correct migration command in its dry-run preview. A full managed-file rehearsal used a copy of project-a; the live project was not updated."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.268",
+      "date": "2026-09-23",
+      "title": "2026-09-23",
+      "titlePlain": "2026-09-23",
+      "summary": "",
+      "highlights": [
+        "Retire the exact old Korean AGENTS.md bootstrap and mandatory 11-document reading block during a managed migration only when an identical original is present in the migration backup. Preserve modified or user-authored instructions. Keep scoped owner/worker/reviewer guidance, task state and active rules; no live project update or automatic history retention is enabled."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.267",
+      "date": "2026-09-23",
+      "title": "2026-09-23",
+      "titlePlain": "2026-09-23",
+      "summary": "",
+      "highlights": [
+        "Treat a completed retention journal as incomplete when its archive manifest, completion receipt or expected index is missing or changed, so archived IDs cannot silently appear unused. Refuse a task list assembled across a concurrent restore. Rehearse exact retention, task lookup and restoration on a bounded copy of a real project; no automatic retention or source-project change is enabled."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.266",
+      "date": "2026-09-23",
+      "title": "2026-09-23",
+      "titlePlain": "2026-09-23",
+      "summary": "",
+      "highlights": [
+        "Add explicit task-history previews, retained originals, exact restoration and source-bound recovery. Pending operation records stop incomplete-history reads and task-ID allocation; changed inputs or ambiguous task tables refuse publication. Keep existing owner-lock protection after a process crash and report the required manual lock recovery. No automatic retention, deletion or project rollout is enabled."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.265",
+      "date": "2026-09-22",
+      "title": "2026-09-22",
+      "titlePlain": "2026-09-22",
+      "summary": "",
+      "highlights": [
+        "Reject unsafe or exhausted retained task IDs before allocation and require typed index identifiers/digests. Check the combined active/retained range for sequential and batch task creation before writing. Verify retained evidence using the existing claim response contract, including missing implementation failures. Refresh legacy self-checks to exercise current status normalization, invalid-date handling and corrupted team storage; preserve minimal-mode review requirements without an obsolete length ratio."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.264",
+      "date": "2026-09-22",
+      "title": "2026-09-22",
+      "titlePlain": "2026-09-22",
+      "summary": "",
+      "highlights": [
+        "Add fail-closed indexed retained task history for CTX-02B: preserve task totals and historical ID reservation, resolve exact retained tasks for verification/current context, include retained task rows in full listing/search/archive views, and validate source/row SHA-256 before reading retained evidence. No archive move, restore, deletion or automatic retention is enabled."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.263",
+      "date": "2026-09-22",
+      "title": "2026-09-22",
+      "titlePlain": "2026-09-22",
+      "summary": "",
+      "highlights": [
+        "Require the reviewer's final NO GO response to explain the needed changes and fixed GO checks, including reviews outside the feedback CLI. Group actionable blockers, missing verification, owner decisions and optional suggestions; expose derived GO requirements without changing review history, criteria, stop limits or approval authority."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.262",
+      "date": "2026-09-22",
+      "title": "2026-09-22",
+      "titlePlain": "2026-09-22",
+      "summary": "",
+      "highlights": [
+        "Add read-only current task/rule navigation and metadata-only context size diagnosis. Session close limits terminal history to recent references, reports full totals, and refreshes only its marked handoff summary while retaining legacy prose and canonical records."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.261",
+      "date": "2026-09-22",
+      "title": "2026-09-22",
+      "titlePlain": "2026-09-22",
+      "summary": "",
+      "highlights": [
+        "Preserve environment snapshot annotations and Unicode during checked saves; report conflicts and partial-save failures across explicit detection and handoff writeback."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.260",
+      "date": "2026-09-22",
+      "title": "2026-09-22",
+      "titlePlain": "2026-09-22",
+      "summary": "",
+      "highlights": [
+        "Preserve legacy handoff history and metadata with checked UTF-8 capture, rolling retention and explicit publication failure reporting."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.259",
+      "date": "2026-09-22",
+      "title": "2026-09-22",
+      "titlePlain": "2026-09-22",
+      "summary": "",
+      "highlights": [
+        "Preserve authored handoff reminders during refresh and cleanup; check UTF-8 and captured identity, retain newline style, and report storage failures without false success."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.258",
+      "date": "2026-09-22",
+      "title": "2026-09-22",
+      "titlePlain": "2026-09-22",
+      "summary": "",
+      "highlights": [
+        "Check team source and generated view before saving; preserve Unicode and metadata, reject authored or stale projections, and report partial publication without replaying an uncertain two-file save."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.257",
+      "date": "2026-09-22",
+      "title": "2026-09-22",
+      "titlePlain": "2026-09-22",
+      "summary": "",
+      "highlights": [
+        "Preserve environment example text during sync; check private-source and target integrity, append missing names with empty values under the shared lock, and report publication failures with recovery evidence."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.256",
+      "date": "2026-09-22",
+      "title": "2026-09-22",
+      "titlePlain": "2026-09-22",
+      "summary": "",
+      "highlights": [
+        "Preserve feature graph prose and multilingual text through checked add/link edits; reject malformed or stale source, keep existing creation and no-op behavior, and publish new graphs only after candidate validation."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.255",
+      "date": "2026-09-21",
+      "title": "2026-09-21",
+      "titlePlain": "2026-09-21",
+      "summary": "",
+      "highlights": [
+        "Scope generated onboarding and delegation to the assigned role and current rules; retain independent evidence checks, remove invented compact rules, and preserve custom context-routing instructions during updates. Guidance only; existing projects require an explicit harness update."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.254",
+      "date": "2026-09-21",
+      "title": "2026-09-21",
+      "titlePlain": "2026-09-21",
+      "summary": "",
+      "highlights": [
+        "Preserve audit ignore and environment example text; check private key sources without copying values and report partial save failures"
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.253",
+      "date": "2026-09-21",
+      "title": "2026-09-21",
+      "titlePlain": "2026-09-21",
+      "summary": "",
+      "highlights": [
+        "Preserve README and package source integrity during audit version fixes; count confirmed saves and report partial failures instead of swallowing them."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.252",
+      "date": "2026-09-21",
+      "title": "2026-09-21",
+      "titlePlain": "2026-09-21",
+      "summary": "",
+      "highlights": [
+        "Guard audit timestamp edits with checked UTF-8 source capture and publication; preserve missing/resolved documents, count confirmed saves and report partial failure."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.251",
+      "date": "2026-09-21",
+      "title": "2026-09-21",
+      "titlePlain": "2026-09-21",
+      "summary": "",
+      "highlights": [
+        "Protect explicit handoff date saves with checked UTF-8 and captured source validation; preserve Unicode, BOM and unchanged files, and avoid unconditional state-update claims."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.250",
+      "date": "2026-09-21",
+      "title": "2026-09-21",
+      "titlePlain": "2026-09-21",
+      "summary": "",
+      "highlights": [
+        "Mode changes now preflight strict manifest and instruction snapshots, preserve authored text and metadata, and report partial save failures without false success. Shared text storage supports smaller captured byte limits; isolated CLI and compatibility regressions added."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.249",
+      "date": "2026-09-21",
+      "title": "2026-09-21",
+      "titlePlain": "2026-09-21",
+      "summary": "",
+      "highlights": [
+        "Rule mutations now preserve valid multilingual text and reject malformed or stale captured input; checked archive IDs, stable lock order and archive-first removal report partial saves. Focused CLI regression and supported runtime checks added."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.248",
+      "date": "2026-09-21",
+      "title": "2026-09-21",
+      "titlePlain": "2026-09-21",
+      "summary": "",
+      "highlights": [
+        "Optional harness authoring language independent of user-facing explanations; retain saved selection, preserve source text, expose policy in handoff and delegation, and keep legacy installs unchanged."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.247",
+      "date": "2026-09-21",
+      "title": "2026-09-21",
+      "titlePlain": "2026-09-21",
+      "summary": "",
+      "highlights": [
+        "Protect installer text and environment migration with strict UTF-8 snapshots, preserved signatures and values, checked publication and explicit partial-failure reporting"
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.246",
+      "date": "2026-09-21",
+      "title": "2026-09-21",
+      "titlePlain": "2026-09-21",
+      "summary": "",
+      "highlights": [
+        "Require actionable reviewer feedback, freeze acceptance criteria and stop unproductive review loops without automatic approval."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.245",
+      "date": "2026-09-21",
+      "title": "2026-09-21",
+      "titlePlain": "2026-09-21",
+      "summary": "",
+      "highlights": [
+        "Protect generated instruction merge and creation with strict text snapshots, preserve user files across races, and report partial installation progress."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.244",
+      "date": "2026-09-21",
+      "title": "2026-09-21",
+      "titlePlain": "2026-09-21",
+      "summary": "",
+      "highlights": [
+        "Protect brief and README text publication, preserve authored sections and CRLF fields, preflight paired writes, and check exports and anchor brief saves."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.243",
+      "date": "2026-09-21",
+      "title": "2026-09-21",
+      "titlePlain": "2026-09-21",
+      "summary": "",
+      "highlights": [
+        "Protect session-close documents and direct text sources against malformed Unicode, stale changes and unsafe publication; retain LF/CRLF frontmatter and report partial document saves."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.242",
+      "date": "2026-09-21",
+      "title": "2026-09-21",
+      "titlePlain": "2026-09-21",
+      "summary": "",
+      "highlights": [
+        "Plan and archive commands now reject malformed text, preflight paired candidates and preserve captured originals through checked publication. Partial publication errors name the saved side; scope exclusions support CRLF and reject malformed tables. Private development candidate; remaining generation and session-close boundaries plus optional English stay planned."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.241",
+      "date": "2026-09-21",
+      "title": "2026-09-21",
+      "titlePlain": "2026-09-21",
+      "summary": "",
+      "highlights": [
+        "Task table saves now reject malformed UTF-8 and invalid Unicode, preserve captured input through checked publication, and preflight imported task text. Windows temporary cleanup removes only empty reservations; Node 24 Korean-path crash regression covered. Private development candidate; other prose stores and optional English remain follow-up."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.240",
+      "date": "2026-09-21",
+      "title": "2026-09-21",
+      "titlePlain": "2026-09-21",
+      "summary": "",
+      "highlights": [
+        "Encoding diagnostics now separate byte validity, unchecked scope, and advisory prose damage signals; read-only scans preserve originals, with bounded reads and Windows Node24 compatibility."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.239",
+      "date": "2026-09-20",
+      "title": "2026-09-20",
+      "titlePlain": "2026-09-20",
+      "summary": "",
+      "highlights": [
+        "Preserve split UTF-8 and final JSON frames in interactive CLI responses; share bounded process collection with benchmark, reject invalid/partial output and stdin failures, and record one terminal outcome. Offline stream probe 31 groups; ENC-01 diagnostics/storage/language work remains open."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.238",
+      "date": "2026-09-20",
+      "title": "2026-09-20",
+      "titlePlain": "2026-09-20",
+      "summary": "",
+      "highlights": [
+        "Rule verification: distinguish historical active records and keyword observations from compliance; retain unverified obligations and preserve authored rules."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.237",
+      "date": "2026-09-16",
+      "title": "2026-09-16",
+      "titlePlain": "2026-09-16",
+      "summary": "",
+      "highlights": [
+        "Remove decorative icons from managed harness instructions and handoff labels while preserving user Unicode; clarify UTF-8 and PowerShell guidance in both languages. Token savings are not inferred from byte counts."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.236",
+      "date": "2026-09-16",
+      "title": "2026-09-16",
+      "titlePlain": "2026-09-16",
+      "summary": "",
+      "highlights": [
+        "Preserve split UTF-8 benchmark output, report full response size, and fail bounded collection on invalid bytes, output overflow or timeout; failed providers now give exit code 1. See docs/agent-bench-output.md."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.235",
+      "date": "2026-09-16",
+      "title": "2026-09-16",
+      "titlePlain": "2026-09-16",
+      "summary": "",
+      "highlights": [
+        "별도 로그인 없는 UI scan 및 review packet/assess CLI: 기존 검사·coverage·stale 판정 재사용, 기본 요약/JSON, 프로젝트 무변경. 실제 독립 의미 검수와 승인은 별도."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.234",
+      "date": "2026-09-16",
+      "title": "2026-09-16",
+      "titlePlain": "2026-09-16",
+      "summary": "",
+      "highlights": [
+        "GitHub OAuth 로그인 연결: state/PKCE와 인증 계정 ID 허용 목록, 일회 callback 및 짧은 메모리 세션. 대상 승인과 운영 로그인 검증은 별도."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.233",
+      "date": "2026-09-16",
+      "title": "2026-09-16",
+      "titlePlain": "2026-09-16",
+      "summary": "",
+      "highlights": [
+        "검증 확인서의 일회 사용을 대상/control/정책 Git ref 동시 대조로 저장하고 재시작·응답 유실 후 과거 사용 기록을 조회. 실제 GitHub 로그인 및 최종 승인은 후속."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.232",
+      "date": "2026-09-15",
+      "title": "2026-09-15",
+      "titlePlain": "2026-09-15",
+      "summary": "",
+      "highlights": [
+        "승인 정책의 관측 하한을 기존 Git CAS에 보존: 재시작 후 후퇴/철회 보존, 동시 갱신 및 불명확한 저장 복구, 선택 호스트 연결. 실제 승인자 인증과 승인 기록 저장은 후속."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.231",
+      "date": "2026-09-15",
+      "title": "2026-09-15",
+      "titlePlain": "2026-09-15",
+      "summary": "",
+      "highlights": [
+        "호스트 고정 키로 서명된 승인 정책을 검증하고 철회·revision 후퇴·정책 교체를 거부. 정책 인증서와 호스트 기준을 확인서에 결박하며 기존 직접 검증 v1과 승인 미부여 상태 유지."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.230",
+      "date": "2026-09-15",
+      "title": "2026-09-15",
+      "titlePlain": "2026-09-15",
+      "summary": "",
+      "highlights": [
+        "승인 확인서의 서명·정확한 대상·현재 담당 세션·유효기간을 읽기 전용으로 검증하는 구성요소 추가. 정책 출처 인증과 실제 승인 쓰기는 후속이며 승인 권한은 미검증으로 유지."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.229",
+      "date": "2026-09-15",
+      "title": "2026-09-15",
+      "titlePlain": "2026-09-15",
+      "summary": "",
+      "highlights": [
+        "Compare a retained UI review and its result journal with an explicit Git target, record digest and current review requirements. Reuse the original binary material and record validators.",
+        "Preserve changed criteria, coverage gaps, incomplete execution, findings and self-review as separate evidence. Recheck target/run/attempt/result refs without creating records, running a provider or granting approval.",
+        "Share the validated retention reader and add focused real-Git target and mutation probes."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.228",
+      "date": "2026-09-15",
+      "title": "2026-09-15",
+      "titlePlain": "2026-09-15",
+      "summary": "",
+      "highlights": [
+        "Explicitly connect a saved provider observation to one reviewer terminal event and the existing result journal. Bind the original observation, contributor, materials and ledger prefix; require approval of the exact local publication preview.",
+        "Reconcile uncertain writes without repeating HTTP or terminal events. Keep result bytes stable after unrelated ledger appends, resynchronize existing events, and expose existing RunRecord recovery with separate explicit retention.",
+        "Reject conflicting history and incomplete executions, preserve findings without granting approval, and fence result publication against changed control or observation refs. Add real Git, TLS, process interruption and contention probes."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.227",
+      "date": "2026-09-15",
+      "title": "2026-09-15",
+      "titlePlain": "2026-09-15",
+      "summary": "",
+      "highlights": [
+        "Share the CLI state lock with library ledger writes. Distinguish true nested work from unrelated asynchronous callers and reject same-process contention without blocking the event loop.",
+        "Take the real shared lock for ledger appends by default and expose a checked ledger transaction boundary. Preserve owner tokens, release behavior, dry-run/runtime checks and uncertain history without automatic takeover or repair.",
+        "Cover CLI/library async ownership and real multi-process appends. Bound retries when cleaning this test run's temporary fixtures after Windows file I/O; keep assertion failures visible."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.226",
+      "date": "2026-09-15",
+      "title": "2026-09-15",
+      "titlePlain": "2026-09-15",
+      "summary": "",
+      "highlights": [
+        "Synchronize the execution ledger's written file descriptor before reporting append success or publishing a newly created ledger. Surface synchronization failure without retrying or removing uncertain appended bytes.",
+        "Add storage-fault, short-write and fresh-process termination regressions to the local suites. File synchronization does not guarantee directory metadata durability or replace shared locking and recovery."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.225",
+      "date": "2026-09-15",
+      "title": "2026-09-15",
+      "titlePlain": "2026-09-15",
+      "summary": "",
+      "highlights": [
+        "Fix SessionStart hook installation to emit nested typed handlers, recognize existing nested settings, and repair legacy flat hooks without dropping custom handlers/options. Read-only status no longer marks flat hooks as fully installed.",
+        "Add real CLI hook regressions and Codex/Claude configuration diagnostics. A valid JSON hook and terminal success do not certify host trust or runtime execution.",
+        "Add staged test guidance to Korean/English project templates: failed test, related checks, one final required CI; bounded readiness checks, safe generated-artifact handling, and revision-specific evidence. Correct stale test-tier duration claims; automatic selection and CI skipping remain unimplemented."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.224",
+      "date": "2026-09-15",
+      "title": "2026-09-15",
+      "titlePlain": "2026-09-15",
+      "summary": "",
+      "highlights": [
+        "Validate the complete journal envelope before Git object writes, including depth/node limits added by wrapping an HTTP-valid response.",
+        "Explicitly retain validated bound GET observations in a canonical Git journal with stable IDs, create-only publication and fresh-process recovery. Preserve original and observed ledger prefixes; keep review-event and RunRecord publication separate. Private development candidate."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.223",
+      "date": "2026-09-15",
+      "title": "2026-09-15",
+      "titlePlain": "2026-09-15",
+      "summary": "",
+      "highlights": [
+        "Explicitly request a bound UI receipt and validate actual stored-response GET output against the original attempt, packet, declared model, material digests and ledger prefix. Preserve legacy v1/v2 behavior and distinguish incomplete reviews. No reviewer-event writes, RunRecord publication or approval; private development candidate."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.222",
+      "date": "2026-09-15",
+      "title": "2026-09-15",
+      "titlePlain": "2026-09-15",
+      "summary": "",
+      "highlights": [
+        "Explicitly opt into pre-dispatch material retention and original ledger-prefix evidence; recover inputs read-only across process interruption using bounded Git ancestry. Existing v1 defaults stay unchanged. No automatic receipt, RunRecord or final approval; private development candidate."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.221",
+      "date": "2026-09-14",
+      "title": "2026-09-14",
+      "titlePlain": "2026-09-14",
+      "summary": "",
+      "highlights": [
+        "RB-03B2b: explicit UI review request preview, one-shot OpenAI dispatch fenced by original run, durable response locator and read-only bound lookup; offline Git/TLS interruption tests; private development only"
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.220",
+      "date": "2026-09-14",
+      "title": "2026-09-14",
+      "titlePlain": "2026-09-14",
+      "summary": "",
+      "highlights": [
+        "RB-03B2a: add bounded read-only stored OpenAI response retrieval; explicit credential/project, single fixed-host GET, TLS/deadline/JSON validation; no dispatch binding or automatic review recovery. Private development candidate."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.219",
+      "date": "2026-09-14",
+      "title": "2026-09-14",
+      "titlePlain": "2026-09-14",
+      "summary": "",
+      "highlights": [
+        "RB-03B1: journal completed UI observations and recover retained outcomes without re-executing the reviewer; private development candidate only."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.218",
+      "date": "2026-09-14",
+      "title": "2026-09-14",
+      "titlePlain": "2026-09-14",
+      "summary": "",
+      "highlights": [
+        "RB-03A: reserve UI review attempts durably and fence callback start with Git CAS; preserve execution-unknown after interruption and recover retained results without re-execution. Private development candidate; no provider authorization or public release."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.217",
+      "date": "2026-09-14",
+      "title": "(private development, unreleased)",
+      "titlePlain": "private development unreleased",
+      "summary": "",
+      "highlights": [
+        "Run the public CI jobs only in the public repository, keeping the Linux/Windows release matrix. No product, npm or site changes."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.216",
+      "date": "2026-09-14",
+      "title": "2026-09-14",
+      "titlePlain": "2026-09-14",
+      "summary": "",
+      "highlights": [
+        "RB-02E: 실제 UI 관측과 실행원장 참조를 불변 Git RunRecord에 보존하고 지정 리비전의 기록 및 자료 digest를 무쓰기 검증. 저장 재시도는 검토를 재실행하지 않음. 독립 검토와 accepted 권한 및 cleanup은 미승인 유지."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.215",
+      "date": "2026-09-14",
+      "title": "2026-09-14",
+      "titlePlain": "2026-09-14",
+      "summary": "",
+      "highlights": [
+        "RB-02D: 검수 batch의 Git ref 저장, 소유권 세대와 CAS, 멱등 재시도·중단 복구 및 스냅샷 이력 보존 추가. 로컬 library 범위이며 자동 dispatch/독립 승인/RunRecord finalize는 미활성."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.214",
+      "date": "2026-09-14",
+      "title": "2026-09-14",
+      "titlePlain": "2026-09-14",
+      "summary": "",
+      "highlights": [
+        "실제 dashboard UI 수집에 명시 표면 예산을 적용하고 고정 대조군의 오탐·의미 누락·후보 제거율·수정 자동화 비용을 측정. partial/stale 자료는 품질 비율에서 제외. 기본 scanner 정책과 UI 문구는 유지. 로컬 미배포."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.213",
+      "date": "2026-09-14",
+      "title": "2026-09-14",
+      "titlePlain": "2026-09-14",
+      "summary": "",
+      "highlights": [
+        "Chromium DOM layout 및 native accessibility copy를 기존 UI boundary scanner에 연결. 인라인/생성 문구, 입력 내용 제외, 관측 변경과 수집 누락, 원문 없는 batch metadata를 검증. 로컬 미배포 후보."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.212",
+      "date": "2026-09-14",
+      "title": "2026-09-14",
+      "titlePlain": "2026-09-14",
+      "summary": "",
+      "highlights": [
+        "UIB-04C: 단일 task UI 증거와 기존 실행 원장 parent/attempt/actor 선언·검수 receipt를 대조하고 재사용·원장 교체를 거부. 원장의 선언을 인증된 공급자/독립 승인으로 승격하지 않음."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.211",
+      "date": "2026-09-14",
+      "title": "2026-09-14",
+      "titlePlain": "2026-09-14",
+      "summary": "",
+      "highlights": [
+        "UIB-04B: 명시 UI 증거 bytes/digest 대조 및 bounded checked read, 일회성 host callback 관측·원본 재확인·동일 task finding 결박. 독립 actor/semantic 인증과 공개출하는 미실행."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.210",
+      "date": "2026-09-14",
+      "title": "2026-09-14",
+      "titlePlain": "2026-09-14",
+      "summary": "",
+      "highlights": [
+        "UIB-04A: bounded UI review material and receipt contracts with snapshot reuse, typed coverage, stale detection and conservative identity declarations; local unreleased candidate."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.209",
+      "date": "2026-09-14",
+      "title": "2026-09-14",
+      "titlePlain": "2026-09-14",
+      "summary": "",
+      "highlights": [
+        "UIB-03: bounded UI surface scanner with shared secret patterns, aggregate security findings, digest-only review projection and syntax controls; local unreleased candidate."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.208",
+      "date": "2026-09-14",
+      "title": "2026-09-14",
+      "titlePlain": "2026-09-14",
+      "summary": "",
+      "highlights": [
+        "UIB-02: integrate optional versioned UI Boundary role, review-task and ledger contracts; preserve legacy behavior, scoped coverage and sanitized finding provenance without granting approval or enabling dispatch."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.207",
+      "date": "2026-09-14",
+      "title": "2026-09-14",
+      "titlePlain": "2026-09-14",
+      "summary": "",
+      "highlights": [
+        "UIB-01: add versioned pure UI Boundary metadata assessment and five leakage subtypes with positive/negative controls. No UI enforcement, scanner, automatic deletion or independent semantic approval."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.206",
+      "date": "2026-09-13",
+      "title": "2026-09-13",
+      "titlePlain": "2026-09-13",
+      "summary": "",
+      "highlights": [
+        "Windows Node24 저장소 진단의 정상 파일 dev0 오거부 수정. 읽기 후 handle·경로·부모를 재확인하고 close 실패를 원문 없는 진단으로 반환; 1MiB 한도와 읽기 전용 계약 유지. 로컬 미배포 후보."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.205",
+      "date": "2026-09-13",
+      "title": "2026-09-13",
+      "titlePlain": "2026-09-13",
+      "summary": "",
+      "highlights": [
+        "Windows Node24 역할 설정 읽기·저장과 실행원장 읽기·추가의 dev0 오거부 수정. 읽기 후와 원장 쓰기 전후 확인 handle·부모검사 및 기존 보존·오류 거부 유지. 로컬 미배포 후보."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.204",
+      "date": "2026-09-13",
+      "title": "2026-09-13",
+      "titlePlain": "2026-09-13",
+      "summary": "",
+      "highlights": [
+        "Windows Node24의 pathname dev0로 정상 runtime descriptor를 거부하던 오류 수정. 두 번째 handle로 장치·파일·metadata를 재확인하며 링크·경합·16KiB 제한과 실패 거부 유지. 로컬 미배포 후보."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.203",
+      "date": "2026-09-13",
+      "title": "2026-09-13",
+      "titlePlain": "2026-09-13",
+      "summary": "",
+      "highlights": [
+        "명시 memory 정책의 복구를 최대64KiB chunk로 전송하고 실패별 읽기·쓰기 비용과 불완전 원본을 기록. 외부 fallback 사전권한·128파일/128MiB 경계를 유지하며 실패 artifact 보존. 로컬 미배포 후보."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.202",
+      "date": "2026-09-13",
+      "title": "2026-09-13",
+      "titlePlain": "2026-09-13",
+      "summary": "",
+      "highlights": [
+        "명시 memory 정책의 publication 검증 재읽기에 상한을 전달하고 cleanup 잔존 파일을 CLI·MCP·부분 실패 receipt로 보고한다. 복구 원문 복사 예산과 물리적 예약은 미보장으로 유지한다."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.201",
+      "date": "",
+      "title": "(Unreleased)",
+      "titlePlain": "Unreleased",
+      "summary": "",
+      "highlights": [
+        "Connect optional complete memory write policies to decision/lesson add, save, drop and restore in CLI and MCP. Bound initial memory reads and check candidates before serialization; retain locks, duplicate/force semantics, lossless archives, source rechecks and existing default behavior. No operating limits are selected automatically."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.200",
+      "date": "",
+      "title": "(Unreleased)",
+      "titlePlain": "Unreleased",
+      "summary": "",
+      "highlights": [
+        "Add explicit internal memory write admission with bounded initial reads, JSON depth checks and output cost checks before preparation. Separate hard processing limits from target sizes so explicitly requested reductions can recover oversized stores without bypassing processing limits. Default CLI/MCP writer limits remain unchanged.",
+        "Restore the dry-run refusal code for memory mutations by checking write permission before publication starts; retain zero writes and duplicate no-op behavior."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.199",
+      "date": "",
+      "title": "(Unreleased)",
+      "titlePlain": "Unreleased",
+      "summary": "",
+      "highlights": [
+        "Bind decisions/lessons writes to a single-use prepared candidate and checked source. Reuse the same immutable output bytes for publication and optional cost assessment; preserve existing command selection and recovery stages without activating default size limits.",
+        "Align the UTF-8 regression fixtures with the existing lossless legacy preservation contract, testing both admitted generated-format Markdown and rejected lossy rewrites."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.198",
+      "date": "",
+      "title": "(Unreleased)",
+      "titlePlain": "Unreleased",
+      "summary": "",
+      "highlights": [
+        "Add an explicit read-only memory write cost preflight that combines bounded source and recovery capture with candidate, retained suffix, archive and backend-specific normal publication costs. Recheck the original inputs before returning metadata; no writer policy or write authorization is activated."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.197",
+      "date": "",
+      "title": "(Unreleased)",
+      "titlePlain": "Unreleased",
+      "summary": "",
+      "highlights": [
+        "Add an explicit-budget, read-only memory footprint API for checked canonical/projection/archive bytes and a bounded, rechecked recovery metadata inventory, including files without receipts. Writer defaults remain unchanged."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.196",
+      "date": "",
+      "title": "(Unreleased)",
+      "titlePlain": "Unreleased",
+      "summary": "",
+      "highlights": [
+        "Add a pure memory candidate budget diagnostic with explicit caller limits, iterative JSON byte counting and pre-parse input/depth checks. Ordinary writer defaults remain unchanged."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.195",
+      "date": "",
+      "title": "(Unreleased)",
+      "titlePlain": "Unreleased",
+      "summary": "",
+      "highlights": [
+        "Reject unsupported decision/lesson item shapes and non-string rendered fields before duplicate, selection or write paths; preserve missing/null fields and unknown JSON extensions.",
+        "Return a stable CLI error code with surface, item index and field metadata while preserving canonical, projection and archive files on rejection.",
+        "Preserve existing CLI whitespace, duplicate and force behavior; retain ordinary writer size/count defaults pending measured admission policy."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.194",
+      "date": "",
+      "title": "(Unreleased)",
+      "titlePlain": "Unreleased",
+      "summary": "",
+      "highlights": [
+        "Add explicit CLI preparation, application and rollback of legacy decision/lesson memory, retaining and verifying original Markdown before active publication.",
+        "Reuse canonical locks, runtime admission, checked input/output and partial recovery records; refuse changed or unattributed files and preserve withdrawn canonical data in the archive.",
+        "Add failure injection, path/runtime boundary and actual competing-process regressions; keep the MCP migration inspection tool read-only."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.193",
+      "date": "",
+      "title": "(Unreleased)",
+      "titlePlain": "Unreleased",
+      "summary": "",
+      "highlights": [
+        "Add read-only CLI/MCP observation of legacy memory migration candidates with bounded checked input and final source/runtime rechecks.",
+        "Share lexical-parent resolution checks across memory input and publication; preserve existing writer size behavior.",
+        "Add file-change, runtime-change, whole-command no-write and private metadata regressions."
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.192",
+      "date": "2026-09-12",
+      "title": "Unreleased (2026-09-12)",
+      "titlePlain": "Unreleased 2026-09-12",
+      "summary": "",
+      "highlights": [
+        "feat(memory): add an internal pure legacy migration assessor for caller-supplied decision/lesson observations; return bounded metadata about retained-raw requirements without reading files, exporting memory contents, authorizing writes or applying a migration",
+        "safety(memory): bound raw input, combined candidate output sizes and the existing decision parser's repeated-fence scan estimate; preserve uncertainty and refuse oversized work before parsing or whole-output rendering",
+        "test: cover input and format contracts, exact byte boundaries, current writer-format agreement, and isolated execution without I/O or canonical payload construction"
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.191",
+      "date": "2026-09-12",
+      "title": "Unreleased (2026-09-12)",
+      "titlePlain": "Unreleased 2026-09-12",
+      "summary": "",
+      "highlights": [
+        "fix(memory): apply checked projection preservation to legacy-only decision/lesson add, save, drop, restore and migration backfill; retain exact appended text and refuse record rewrites that would discard original Markdown",
+        "fix(memory): retain record-free init templates and manual notes as opaque appended text, and include UTF-8 BOMs in preservation checks instead of silently stripping them",
+        "test: exercise legacy preservation, refusal without domain file changes, forced mutations, dry runs, fresh initialization and subsequent canonical writes through the actual CLI"
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.190",
+      "date": "2026-09-08",
+      "title": "2026-09-08",
+      "titlePlain": "2026-09-08",
+      "summary": "",
+      "highlights": [
+        "fix(memory): reject existing non-array decision/lesson JSON before writes or duplicate success; retain syntax-error codes, absent-file backfill and read-only fallback",
+        "fix(memory): prepare JSON and Markdown before add/save/drop writes, including drop archives; preserve existing locks and I/O order without claiming multi-file transactions or lossless restore",
+        "test: cover memory input rejection and output preparation in source and installed consumers with normal CRUD, legacy and migration controls"
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
+    {
+      "version": "1.36.189",
+      "date": "2026-09-08",
+      "title": "2026-09-08",
+      "titlePlain": "2026-09-08",
+      "summary": "",
+      "highlights": [
+        "ci: add Linux and Windows installed-package gates so tarball contents and consumer execution are tested separately from source checkout",
+        "test: validate installed store diagnostics, state inspection, MCP presence and memory guard ordering in isolated consumer projects; retain nonempty result and timeout diagnostics",
+        "fix(memory): reject malformed decision and lesson JSON before duplicate selection, archive writes or restore projection changes; preserve existing read fallback and plan behavior"
+      ],
+      "videoHighlights": [],
+      "category": "fix",
+      "categoryKo": "수정",
+      "categoryEn": "Fix",
+      "important": false
+    },
     {
       "version": "1.36.188",
       "date": "2026-09-08",
@@ -698,7 +2579,7 @@
       "titlePlain": "session close 가 사용자 문서를 지우고 있었다 + 재사용 인벤토리",
       "summary": "\"또\"",
       "highlights": [
-        "**순진한 추출은 2~3배 부풀린다.** 대문자 export 를 세면 auto-influencer 83 · view-work 116 · **플레인 HTML 프로젝트 62** 인데, 그 62개는 전부 가짜다. 없는 것을 있다고 말하는 인벤토리는 없느니만 못하다 → 선언 근처에 **실제 마크업**이 있는 것만 싣는다(같은 프로젝트 39 · 46 · **1**).",
+        "**순진한 추출은 2~3배 부풀린다.** 대문자 export 를 세면 project-g 83 · project-e 116 · **플레인 HTML 프로젝트 62** 인데, 그 62개는 전부 가짜다. 없는 것을 있다고 말하는 인벤토리는 없느니만 못하다 → 선언 근처에 **실제 마크업**이 있는 것만 싣는다(같은 프로젝트 39 · 46 · **1**).",
         "**창을 고정 문자 수로 자르면 안 된다.** 실측한 선언→마크업 거리는 p50 684 · p90 3,248 · p99 20,639 자라 1,500 자 창은 69% 만 포착했고, 키우면 \"파일에 JSX 있으면 전부\"라는 부풀린 휴리스틱으로 되돌아간다. **다음 최상위 선언까지**로 잡아 상수를 없앴다(들여쓰기를 허용하면 컴포넌트 첫 줄 const [s,setS]=useState() 가 창을 즉시 닫아 반대로 붕괴한다 — 열 0 이 최상위라는 신호다).",
         "**토큰 출처가 스택마다 정반대다.** Tailwind 프로젝트(12개 중 7개)는 CSS 커스텀 프로퍼티가 0~5개인 대신 유틸 어휘가 74~121종이고(text-ink-50 417회 — 빈도가 곧 사실상의 토큰), 안 쓰는 프로젝트는 CSS 변수 58개에 유틸 0. 한쪽만 보면 절반이 '토큰 없음' 이 된다."
       ],
@@ -1724,7 +3605,7 @@
       "summary": "무유실 마이그레이션",
       "highlights": [
         "**어색문**: goal 문형의 조사 병기(\"…를(을) 동작하는…\") + 160자 **구 중간 절단**(\"주문 목록  를(을)\") → 단어/구두점 경계 절단(… 표시) + 조사 없는 문형(\"제품을 동작 상태로 유지·발전시킨다: <설명>\")으로 교정.",
-        "**재초안 불가**: 초안 적용 후엔 \"작성됨\" 판정이라 품질 개선을 전파할 수 없었음 → **draft 마커가 남아있는 섹션은 재초안 대상**(확정본 = 마커 제거본은 불가침 유지). 실측: 6곳 재적용 — draft 섹션만 갱신(2/2/1/2/1), 사용자 작성 2섹션 + AEGIRINE 완정본 0 접촉, 어색문 잔존 0.",
+        "**재초안 불가**: 초안 적용 후엔 \"작성됨\" 판정이라 품질 개선을 전파할 수 없었음 → **draft 마커가 남아있는 섹션은 재초안 대상**(확정본 = 마커 제거본은 불가침 유지). 실측: 6곳 재적용 — draft 섹션만 갱신(2/2/1/2/1), 사용자 작성 2섹션 + project-f 완정본 0 접촉, 어색문 잔존 0.",
         "(부수: _mdSectionBody bin 임포트 누락을 라이브 실행이 즉시 노출 — selftest 는 anchorsCmd 미실행이라 못 잡음. 임포트 추가.)"
       ],
       "videoHighlights": [
@@ -3106,7 +4987,7 @@
       "summary": "🐶 product(leerness Gate, GitHub App)를 leerness 하니스로 dogfooding 하다 발견한 leerness 개선.",
       "highlights": [
         "재현: _isPlaceholderSecret('test-webhook-secret-123') → false(플래그). 전체-값 placeholder 토큰도, marker 단어도 아니고(markers 에 bare 'test'/'secret' 없음), 저엔트로피(alnum 20 < 24)라 실키 가드도 미적용 → 최종 return false(플래그)에 도달.",
-        "**FN-guard 재현**: 실키(AKIAJQXMP7RZ2KL9WXYZ · ghp_… · 고엔트로피 랜덤 · prod-database-secret-… · latestKEY…)는 전부 FLAGGED 유지 확인. 수정 규칙은 함수 끝(실키 prefix·고엔트로피가 이미 return 한 뒤)에만 위치해 실키엔 **도달 불가** → 보안 회귀 0.",
+        "AWS 접근 키와 GitHub 토큰 형식을 본뜬 검사 예시가 예외 처리 뒤에도 탐지되는지 확인했습니다.",
         "_isPlaceholderSecret: 'test' 구분자 토큰(test-…/…-test/…-tests/TEST_…)을 가진 **저엔트로피 비-실키** 값을 placeholder 로 판정 — 함수 끝(고엔트로피·실키 prefix 분기 뒤)에 추가해 실키 무영향. test-webhook-secret-123/webhook-secret-for-tests 류 FP 억제."
       ],
       "videoHighlights": [

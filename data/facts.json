@@ -1,25 +1,12 @@
 {
-  "generated": "2026-09-08",
-  "source": "t0165-convergence",
+  "generated": "2026-12-12",
+  "source": "package",
   "measured": {
-    "version": "1.36.188",
+    "version": "2.1.1",
     "runtimeDeps": 0,
-    "mcpTools": 98,
-    "mcpCoreTools": 20
+    "mcpTools": 104,
+    "mcpCoreTools": 22,
+    "selftestCases": 356
   },
-  "unmeasured": [
-    {
-      "key": "selftestCases",
-      "reason": "selftest measurement: timeout",
-      "observation": {
-        "status": null,
-        "signal": "SIGTERM",
-        "errorCode": "ETIMEDOUT",
-        "elapsedMs": 180013.947,
-        "stdoutBytes": 0,
-        "stderrBytes": 0,
-        "reasonCode": "timeout"
-      }
-    }
-  ]
+  "unmeasured": []
 }

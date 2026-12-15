@@ -4,7 +4,7 @@
 버전/중요업데이트별 **HyperFrames 숏츠 자동생성 → YouTube 자동배포** 파이프라인.
 
 > ⚠️ leerness npm 패키지(`../leerness-pkg`)의 **0 의존성 불변식**을 보호하기 위해 분리된 별도 워크스페이스.
-> CHANGELOG/relnotes 를 **읽기전용 소스**로만 참조합니다.
+> 변경 이력과 수치를 같은 공개 패키지에서 가져옵니다. 배포 워크플로는 쓰기 권한과 배포 자격 증명이 없는 별도 작업에서 npm 패키지를 한 번 받아 도구 목록을 읽고 자체 검사를 실행합니다.
 
 ## 구조
 ```
@@ -32,9 +32,13 @@ leerness-site/
 
 Node.js 22 이상이 필요합니다(Wrangler 4 및 HyperFrames 기준).
 
+공개 패키지를 풀어 둔 폴더를 `LEERNESS_RELEASE_DIR`로 지정하거나 이 저장소의 `.release-source/`에 준비하세요. 예를 들어 빈 임시 폴더에서 `npm pack leerness@2.1.1 --ignore-scripts`와 `tar -xzf leerness-2.1.1.tgz`를 실행한 뒤 생성된 `package/`의 절대 경로를 지정합니다. 수치 생성 시 이 경로의 코드가 실행되므로 출처가 확인된 공개본을 사용합니다.
+
+최신 변경 이력과 패키지 버전이 다르거나 필수 수치가 빠지면 빌드를 중지합니다. 자체 검사 수는 실행을 완료해 확인했을 때만 표시합니다. 변경 기록 수에는 과거 미발행 기록도 포함됩니다.
+
 ```bash
 npm install
-npm run parse           # CHANGELOG → releases.json
+npm run parse           # 공개 패키지의 CHANGELOG → releases.json
 npm run curate          # → video-queue.json
 npm run site:dev        # Astro 로컬 미리보기
 npm run site:build      # 수치 파생·주장 검증 + dist/ 정적 빌드
@@ -65,7 +69,7 @@ npm run upload -- --limit 4
 
 ### 공개 패치노트 배포 전 선택 검수 (사이트 0.1.1)
 
-내부 작업 기록에서 공개 패치노트를 만들었다면 배포할 버전 하나를 선택해 검수할 수 있습니다. 담당자 PC에 `ui scan`을 지원하는 Leerness CLI와 로그인된 Codex CLI가 필요합니다. 아래 예의 `CHANGELOG.source.md`는 배포 워크플로가 가져오는 공개 `gugu9999gu/leerness` 저장소의 CHANGELOG입니다. 원문과 빌드 입력에 같은 사본을 사용하세요.
+내부 작업 기록에서 공개 패치노트를 만들었다면 배포할 버전 하나를 선택해 검수할 수 있습니다. 담당자 PC에 `ui scan`을 지원하는 Leerness CLI와 로그인된 Codex CLI가 필요합니다. 아래 예의 `CHANGELOG.source.md`는 수치 측정에 쓴 공개 npm 패키지의 CHANGELOG입니다. 원문과 빌드 입력에 같은 사본을 사용하세요.
 
 ```sh
 npm run parse -- --changelog ./CHANGELOG.source.md

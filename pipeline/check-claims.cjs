@@ -22,6 +22,8 @@ if (!fs.existsSync(factsPath)) {
   process.exit(1);
 }
 const measured = JSON.parse(fs.readFileSync(factsPath, 'utf8')).measured || {};
+const releases = JSON.parse(fs.readFileSync(path.join(siteRoot, 'data', 'releases.json'), 'utf8'));
+require('./release-facts.cjs').checkReleaseFacts(releases, measured);
 
 // 스캔 대상: 사이트가 실제로 발행하는 소스만 (node_modules/dist 제외)
 const targets = [];
