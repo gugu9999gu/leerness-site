@@ -3,6 +3,13 @@
 // Editorial corrections to public copy. Each quote locates supporting text in
 // the original version's CHANGELOG; a reviewer reads the actual matching lines.
 const edits = {
+  '1.34.2': {
+    'highlight-2': {
+      previous: '**FN-guard 재현**: 실키(' + ['AKIA', 'JQXMP7RZ2KL9WXYZ'].join('') + ' · ghp_… · 고엔트로피 랜덤 · prod-database-secret-… · latestKEY…)는 전부 FLAGGED 유지 확인. 수정 규칙은 함수 끝(실키 prefix·고엔트로피가 이미 return 한 뒤)에만 위치해 실키엔 **도달 불가** → 보안 회귀 0.',
+      text: 'AWS 접근 키와 GitHub 토큰 형식을 본뜬 검사 예시가 예외 처리 뒤에도 탐지되는지 확인했습니다.',
+      quotes: ['FN-guard 재현'],
+    },
+  },
   '1.9.260': {
     'highlight-1': {
       previous: 'handoff/agent-mode 에 shell-failures 요약 자동 노출 · MCP leerness_shell_guard 도구 · selftest 케이스 추가',

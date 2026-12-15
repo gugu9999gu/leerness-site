@@ -12,7 +12,7 @@ const dates = Object.keys(byDate).sort().reverse();
 <Base title="패치노트 — leerness" desc="leerness 전체 버전별·일자별 패치노트">
   <section>
     <h2>패치노트</h2>
-    <p class="sub">총 {releases.length}개 릴리스 · CHANGELOG 자동 동기화 · 일자별</p>
+    <p class="sub">변경 기록 {releases.length}건 · CHANGELOG 기준 · 미발행 개발 기록 포함</p>
     {dates.map(d => (
       <div style="margin-bottom:26px">
         <div style="font-family:var(--mono);color:var(--fg-faint);font-size:13px;margin:8px 0">{d}</div>

@@ -28,7 +28,8 @@ for (const [name, child, expected, code] of scenarios) {
   };
   const fakeCp = { spawnSync: (_exe, args, opts) => {
     assert.deepEqual(Array.from(args).slice(-2), ['selftest', '--json']);
-    assert.equal(opts.timeout, 180000);
+    assert.equal(opts.timeout, 15 * 60 * 1000);
+    assert.equal(opts.cwd, path.dirname(path.dirname(args[0])));
     return child;
   } };
   // 실제 CLI 배선을 실행하되 fixture I/O와 child 결과만 결정적으로 주입한다.

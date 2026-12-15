@@ -28,6 +28,8 @@ Thumbs.db
 
 # Cloudflare
 .wrangler/
+.release-source/
+release-input/
 
 # hyperframes 생성물(UR-0034)
 video-hf/index.html

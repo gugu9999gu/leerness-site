@@ -8,7 +8,7 @@
  * 구조화 JSON 으로 변환한다. Astro 사이트 페이지 생성 + Remotion 영상 스크립트의 단일 데이터 소스.
  *
  * 사용: node pipeline/parse-changelog.js [--changelog <path>] [--out <path>]
- * 기본: --changelog ../leerness-pkg/CHANGELOG.md  --out ./data/releases.json
+ * 기본: --changelog .release-source/CHANGELOG.md  --out ./data/releases.json
  */
 const fs = require('fs');
 const path = require('path');
@@ -73,6 +73,9 @@ function parseChangelog(text) {
     const start = heads[h];
     const end = h + 1 < heads.length ? heads[h + 1] : lines.length;
     const block = lines.slice(start, end);
+    // A development heading can sit between releases. Keep it as a section
+    // boundary without counting it or appending its bullets to a public release.
+    if (/\(development candidate\)\s*$/i.test(block[0])) continue;
     const headLine = block[0];
     const ver = (headLine.match(/(\d+\.\d+\.\d+)/) || [])[1] || '';
     const date = (headLine.match(/(\d{4}-\d{2}-\d{2})/) || [])[1] || '';
@@ -80,7 +83,11 @@ function parseChangelog(text) {
     let title = '';
     const afterDate = date ? headLine.split(date)[1] : '';
     if (afterDate) title = afterDate.replace(/^\s*[—-]\s*/, '').trim();
-    if (!title) title = headLine.replace(/^##\s*/, '').replace(ver, '').replace(/^\s*[—-]\s*/, '').trim();
+    // Parenthesized dates leave a solitary closing parenthesis. Preserve the
+    // heading's status in that case, including an explicit Unreleased marker.
+    if (!/[\p{L}\p{N}]/u.test(title)) {
+      title = headLine.replace(/^##\s*/, '').replace(ver, '').replace(/^\s*[—-]\s*/, '').trim() || ver;
+    }
     const body = block.slice(1).join('\n').trim();
     // 요약: 첫 **...** 볼드
     const sm = body.match(/\*\*([^*]+)\*\*/);
@@ -117,10 +124,11 @@ function parseChangelog(text) {
 function main() {
   const here = __dirname;
   // 명시적 --changelog/--out 은 CWD 기준(표준 CLI 동작) — CI 가 repo 루트에 받은 CHANGELOG.source.md 를 찾을 수 있게.
-  //   기본값(미지정)만 스크립트 디렉토리(pipeline/) 기준(로컬: ../../leerness-pkg/CHANGELOG.md).
+  // 명시한 원문이 없으면 수치 측정과 같은 공개 패키지를 사용한다.
   const clArg = arg('--changelog', null);
   const outArg = arg('--out', null);
-  const changelogPath = clArg ? path.resolve(process.cwd(), clArg) : path.resolve(here, '..', '..', 'leerness-pkg', 'CHANGELOG.md');
+  const releaseDir = process.env.LEERNESS_RELEASE_DIR || path.resolve(here, '..', '.release-source');
+  const changelogPath = clArg ? path.resolve(process.cwd(), clArg) : path.resolve(releaseDir, 'CHANGELOG.md');
   const outPath = outArg ? path.resolve(process.cwd(), outArg) : path.resolve(here, '..', 'data', 'releases.json');
   if (!fs.existsSync(changelogPath)) {
     console.error(`✗ CHANGELOG 없음: ${changelogPath}`);

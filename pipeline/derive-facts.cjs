@@ -20,7 +20,7 @@ const here = __dirname;
 const argv = process.argv.slice(2);
 const arg = (k, d) => { const i = argv.indexOf(k); return i >= 0 && argv[i + 1] ? argv[i + 1] : d; };
 
-const pkgDir = path.resolve(process.cwd(), arg('--pkg', path.resolve(here, '..', '..', 'leerness-pkg')));
+const pkgDir = path.resolve(process.cwd(), arg('--pkg', process.env?.LEERNESS_RELEASE_DIR || path.resolve(here, '..', '.release-source')));
 const outPath = path.resolve(process.cwd(), arg('--out', path.resolve(here, '..', 'data', 'facts.json')));
 
 const facts = { generated: new Date().toISOString().slice(0, 10), source: path.basename(pkgDir), measured: {}, unmeasured: [] };
@@ -59,7 +59,7 @@ record('mcpCoreTools', () => {
 // selftest 케이스 수 — CLI 를 실제로 돌려서 얻는다(소스 카운트 추정 금지)
 record('selftestCases', () => readSelftestMetric(() =>
   cp.spawnSync(process.execPath, [path.join(pkgDir, 'bin', 'leerness.js'), 'selftest', '--json'],
-    { encoding: 'utf8', timeout: 180000, maxBuffer: 32 * 1024 * 1024 })));
+    { cwd: pkgDir, encoding: 'utf8', timeout: 15 * 60 * 1000, maxBuffer: 32 * 1024 * 1024 })));
 
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, JSON.stringify(facts, null, 2) + '\n');

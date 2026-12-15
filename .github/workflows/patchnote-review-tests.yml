@@ -8,6 +8,11 @@ on:
       - 'pipeline/*patchnote*'
       - 'pipeline/parse-changelog.cjs'
       - 'data/releases.json'
+      - 'data/facts.json'
+      - 'pipeline/*facts*.cjs'
+      - 'pipeline/check-claims.cjs'
+      - 'src/pages/index.astro'
+      - 'src/pages/llms.txt.ts'
       - 'src/pages/changelog/**'
       - 'package*.json'
 
@@ -24,15 +29,17 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: npm run test:facts
       - run: npm run test:patchnote
       - uses: actions/checkout@v7
         with:
           repository: gugu9999gu/leerness
-          ref: b5a3c4631353ba0ab7171cfce5b0c60353223ea3
+          ref: f40c27e341ed0edcb3cefaf6bc7262f3ac90e375
           path: .release-source
           sparse-checkout: CHANGELOG.md
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - run: node pipeline/parse-changelog.cjs --changelog .release-source/CHANGELOG.md
+      - run: npm run check:claims
       - run: npm exec -- astro build
       - run: node pipeline/check-patchnote-history.cjs .release-source/CHANGELOG.md
