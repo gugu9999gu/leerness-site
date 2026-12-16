@@ -1,0 +1,49 @@
+---
+import Icon from './Icon.astro';
+import data from '../../data/releases.json';
+interface Props { entries: typeof data.releases; }
+const { entries } = Astro.props;
+function heading(r: typeof entries[number]) {
+  if (r.title && r.title !== r.date && r.title !== r.version) return r.title;
+  const first = r.highlights[0] || '';
+  if (first.startsWith('Handoff reads stored document excerpts on demand.')) return '인계 요약에서 필요한 원문만 골라 읽을 수 있습니다.';
+  if (first.startsWith('Keep the text after a task table byte for byte')) return '작업을 추가하거나 수정해도 표 아래 메모의 공백과 줄바꿈이 보존됩니다.';
+  if (first.startsWith('Breaking: ordinary handoff, handoff --compact and handoff --json no longer write')) return '기본 인계가 읽기 전용으로 바뀌었습니다.';
+  if (first.startsWith('Fixed: on Windows with Node 23.x') && first.includes('read-only files')) return 'Windows에서 파일 삭제가 실패하는 경우의 처리를 수정했습니다.';
+  return r.summary || first || '변경 이력 원문 보기';
+}
+---
+<ul class="records">
+  {entries.map((r) => (
+    <li data-category={r.category} data-version={r.version}>
+      <a class="record" href={'/changelog/' + r.version}>
+        <strong>v{r.version}</strong>
+        <span class="kind">{/unreleased/i.test(r.title) ? '미발행' : r.categoryKo}</span>
+        <span class="description">{heading(r).replace(/\*\*/g, '')}</span>
+        <time datetime={r.date || undefined}>{r.date?.replaceAll('-', '.') || '날짜 미기록'}</time>
+        <Icon name="next" size={18}/>
+      </a>
+    </li>
+  ))}
+</ul>
+<style>
+  .records {padding:0;list-style:none}
+  li {border-bottom:1px solid var(--line)}
+  .record {display:grid;grid-template-columns:109px 88px 1fr 115px 20px;align-items:center;gap:16px;padding:25px 8px}
+  .record:hover {background:var(--mist)}
+  .record:hover strong {color:var(--blue)}
+  strong {font-size:19px;font-weight:800}
+  .kind {border-radius:6px;width:fit-content;background:#edf2f8;font-size:13px;letter-spacing:-.015em;font-weight:680;line-height:1.4;color:#38485d;padding:5px 10px}
+  [data-category=feature] .kind {color:#0b5a4a;background:#dff8ed}
+  [data-category=fix] .kind {color:#1649ae;background:#e7f0ff}
+  [data-category=security] .kind {color:#8f4000;background:#fff0d5}
+  .description {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;letter-spacing:-.018em}
+  time {font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+  @media (max-width:800px) {
+    .record {grid-template-columns:auto 1fr auto 16px;padding:20px 2px;gap:9px}
+    strong {font-size:16px}
+    .kind {font-size:12px;padding:3px 7px}
+    .description {grid-column:1/5;grid-row:2;white-space:normal;font-size:15px;line-height:1.6;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+    time {font-size:13px}
+  }
+</style>

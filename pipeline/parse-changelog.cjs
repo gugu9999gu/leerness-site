@@ -106,6 +106,7 @@ function parseChangelog(text) {
     const cat = classify(title, summary);
     releases.push({
       version: ver,
+      sourceLine: start + 1,
       date,
       title: title.replace(/`/g, ''),
       titlePlain: cleanVideoHighlight(title, 60),

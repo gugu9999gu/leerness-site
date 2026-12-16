@@ -16,6 +16,8 @@ const facts = { version: '2.1.1', mcpTools: 3, mcpCoreTools: 1, runtimeDeps: 0 }
 test('a development entry neither appears as published nor adds bullets to its neighbour', () => {
   assert.deepEqual(releases.map(r => r.version), ['2.1.1', '1.36.305']);
   assert.deepEqual(releases[0].highlights, ['First published change']);
+  assert.deepEqual(releases.map(r => r.sourceLine), [1, 5]);
+  assert.equal(parseChangelog('\uFEFF# History\r\n\r\n## 1.2.3 - 2026-12-01\r\n- A note')[0].sourceLine, 3);
 });
 test('the same public version works even when the optional selftest has no measurement', () => {
   assert.doesNotThrow(() => checkReleaseFacts(history, facts));

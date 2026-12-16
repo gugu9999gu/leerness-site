@@ -1,31 +1,106 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import ReleaseList from '../../components/ReleaseList.astro';
 import data from '../../../data/releases.json';
-
-const releases = data.releases || [];
-const badgeClass = (c) => ['security','data-integrity','feature','compat','performance','consistency','refactor','fix'].includes(c) ? c : 'fix';
-// 일자별 그룹
-const byDate = {};
-for (const r of releases) { (byDate[r.date] = byDate[r.date] || []).push(r); }
-const dates = Object.keys(byDate).sort().reverse();
+const categories = new Map(data.releases.map(r => [r.category, r.categoryKo]));
+const current = data.releases[0];
 ---
-<Base title="패치노트 — leerness" desc="leerness 전체 버전별·일자별 패치노트">
-  <section>
-    <h2>패치노트</h2>
-    <p class="sub">변경 기록 {releases.length}건 · CHANGELOG 기준 · 미발행 개발 기록 포함</p>
-    {dates.map(d => (
-      <div style="margin-bottom:26px">
-        <div style="font-family:var(--mono);color:var(--fg-faint);font-size:13px;margin:8px 0">{d}</div>
-        {byDate[d].map(r => (
-          <a class="rel" href={`/changelog/${r.version}`}>
-            <div class="top">
-              <span class="ver">v{r.version}</span>
-              <span class={`badge ${badgeClass(r.category)}`}>{r.categoryKo}{r.important ? ' ★' : ''}</span>
-            </div>
-            <div class="title">{r.title}</div>
-          </a>
-        ))}
+<Base title="패치노트 — Leerness" desc="Leerness의 버전별 변경 사항을 검색하고 해당 버전의 원문을 확인하세요.">
+  <section class="wrap archive" aria-labelledby="archive-title">
+    <div class="top">
+      <div>
+        <span class="eyebrow">CHANGELOG</span>
+        <h1 id="archive-title">패치노트</h1>
+        <p class="lead">총 {data.count}건의 변경 기록에 미발행 개발 기록도 포함돼요.</p>
       </div>
-    ))}
+      <a class="latest" href={'/changelog/'+current.version}>
+        <span>현재 공개 버전</span><strong>v{current.version}</strong><Icon name="arrow" size={18}/>
+      </a>
+    </div>
+    <form role="search" class="filters" hidden>
+      <label class="search">
+        <Icon name="search" size={20}/>
+        <input type="search" id="search" aria-label="버전 또는 제목 검색" placeholder="버전 또는 제목 검색" maxlength="100" autocomplete="off" />
+      </label>
+      <label class="select">
+        <select id="category" aria-label="변경 유형">
+          <option value="">모든 유형</option>
+          {[...categories].map(([key,text])=><option value={key}>{text}</option>)}
+        </select>
+        <Icon name="down" size={15}/>
+      </label>
+    </form>
+    <div class="toolbar" hidden>
+      <span id="result" role="status" aria-live="polite"></span>
+      <button id="clear" type="button">검색 초기화</button>
+    </div>
+    <div class="list">
+      <ReleaseList entries={data.releases}/>
+    </div>
+    <div class="empty" hidden>
+      <h2>일치하는 기록이 없습니다.</h2>
+      <p>버전 번호나 검색어를 바꾸거나 다른 유형을 선택해 보세요.</p>
+    </div>
+    <nav aria-label="패치노트 페이지" class="pagination" hidden>
+      <button type="button" data-direction="-1" aria-label="이전 페이지"><Icon name="back" size={18}/></button>
+      <div class="pages"></div>
+      <button type="button" data-direction="1" aria-label="다음 페이지"><Icon name="arrow" size={18}/></button>
+    </nav>
   </section>
 </Base>
+<script>
+  import { setupArchive } from '../../scripts/archive';
+  setupArchive(document);
+</script>
+<style>
+  .archive {max-width:1080px;padding-block:clamp(52px,6.5vw,108px)}
+  .top {display:flex;align-items:center;justify-content:space-between;gap:22px}
+  .lead {margin-top:14px;font-size:17px}
+  .latest {display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 22px;background:#e8f4ff;color:#173e79;border-radius:16px;padding:17px 24px}
+  .latest span {font-size:14px;grid-column:1/-1;font-weight:620}
+  .latest strong {font-size:26px;font-weight:800;letter-spacing:-.04em}
+  .latest:hover {background:#d9ebff}
+  .filters {display:flex;gap:12px;margin:42px 0 21px}
+  .search,.select {display:flex;align-items:center;min-width:0;position:relative}
+  .search {flex:1}
+  .search :global(svg),.select :global(svg) {position:absolute;left:19px;pointer-events:none;color:#4a6384}
+  .select :global(svg) {left:auto;right:18px}
+  input,select {background:#fff;border-radius:12px;border:1px solid #bfcfdf;min-width:0;min-height:54px;padding:0 18px}
+  input {flex:1;padding-left:52px}
+  input::placeholder {color:var(--muted)}
+  select {min-width:182px;padding-right:44px;cursor:pointer;appearance:none;font-weight:620}
+  .toolbar {min-height:34px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:14px;color:var(--muted);font-weight:630}
+  #clear {color:var(--blue);padding:7px}
+  .list {border-top:1px solid #91a4b8}
+  .empty {text-align:center;padding:80px 0}
+  .empty h2 {font-size:24px;margin-bottom:10px}
+  .empty p {color:var(--muted)}
+  .pagination,.pages {display:flex;align-items:center;gap:7px;justify-content:center}
+  .pagination {margin-top:45px}
+  .pagination :global(button) {width:41px;height:41px;border-radius:11px;display:grid;place-items:center;font-weight:670;font-size:15px}
+  .pagination :global(button:disabled) {opacity:.35;cursor:default}
+  .pagination :global(button:hover:not(:disabled)) {background:#e7f3ff}
+  .pagination :global(button[aria-current]),.pagination :global(button[aria-current]:hover) {background:var(--ink);color:white}
+  @media(max-width:700px) {
+    .top {display:block}
+    .lead {font-size:16px}
+    .latest {margin-top:18px;display:inline-flex;gap:9px;padding:8px 14px;border-radius:10px}
+    .latest strong {font-size:17px}
+    .filters {margin:28px 0 15px;gap:8px}
+    .search :global(svg) {left:13px;width:17px}
+    .select :global(svg) {right:9px}
+    input,select {min-height:49px;font-size:15px;padding-right:6px}
+    input {padding-left:37px;min-width:0;width:100%}
+    select {min-width:98px;padding-inline:10px 30px;font-size:14px}
+    .pagination,.pages {gap:2px}
+    .pagination :global(button) {width:35px;height:39px;font-size:14px}
+    .toolbar {font-size:13px}
+    .empty h2 {font-size:22px}
+  }
+  @media(max-width:380px) {
+    .filters {display:grid;grid-template-columns:100%}
+    select {width:100%;padding-inline:14px;font-size:15px}
+    .pagination :global(button) {width:30px}
+  }
+</style>
